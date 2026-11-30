@@ -1,7 +1,7 @@
 # Requirements for litellm_app.py (simplified implementation)
 # IMPORTANT: All versions are pinned to prevent supply chain attacks.
 # Use `pip-compile requirements.in -o requirements.txt` to update.
-openai==3.41.0
+openai==3.60.0
 pydantic==2.14.4
 pyyaml==6.0.4
 azure-identity==1.26.0b2
