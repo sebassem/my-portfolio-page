@@ -3,7 +3,7 @@
 # Use `pip-compile requirements.in -o requirements.txt` to update.
 openai==3.41.0
 pydantic==2.14.4
-pyyaml==6.0.3
+pyyaml==6.0.4
 azure-identity==1.26.0b2
 azure-search-documents==12.2.0b1
 azure-data-tables==12.7.0
