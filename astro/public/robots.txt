@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://seifbassem.com/sitemap.xml
+
 # Reduce crawl rate (note: Google ignores this, but others may respect it)
 Crawl-delay: 60
 
