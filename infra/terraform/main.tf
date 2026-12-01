@@ -9,8 +9,6 @@ locals {
     "aiplatform.googleapis.com",
     "firestore.googleapis.com",
     "iam.googleapis.com",
-    "iamcredentials.googleapis.com",
-    "sts.googleapis.com",
   ])
 }
 
@@ -81,7 +79,9 @@ resource "google_firestore_index" "portfolio_chunks_vector" {
 }
 
 # =============================================================================
-# Service Accounts (Least Privilege)
+# Runtime Service Accounts (Least Privilege)
+# Note: GitHub Actions WIF & github-deployer-sa are managed outside this state
+# via ./bootstrap-github.sh so `terraform destroy` never breaks CI/CD auth.
 # =============================================================================
 
 resource "google_service_account" "web" {
@@ -96,12 +96,6 @@ resource "google_service_account" "api" {
   depends_on   = [google_project_service.apis]
 }
 
-resource "google_service_account" "github_deployer" {
-  account_id   = "github-deployer-sa"
-  display_name = "GitHub Actions CI/CD Deployer (WIF OIDC)"
-  depends_on   = [google_project_service.apis]
-}
-
 # Backend API permissions: Vertex AI + Firestore only
 resource "google_project_iam_member" "api_vertex_ai" {
   project = var.project_id
@@ -113,82 +107,6 @@ resource "google_project_iam_member" "api_firestore" {
   project = var.project_id
   role    = "roles/datastore.user"
   member  = "serviceAccount:${google_service_account.api.email}"
-}
-
-# GitHub Actions deployer permissions: push images, deploy Cloud Run, ingest RAG docs
-resource "google_artifact_registry_repository_iam_member" "github_ar_writer" {
-  location   = google_artifact_registry_repository.portfolio.location
-  repository = google_artifact_registry_repository.portfolio.name
-  role       = "roles/artifactregistry.writer"
-  member     = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-resource "google_project_iam_member" "github_run_developer" {
-  project = var.project_id
-  role    = "roles/run.developer"
-  member  = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-resource "google_project_iam_member" "github_firestore_user" {
-  project = var.project_id
-  role    = "roles/datastore.user"
-  member  = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-resource "google_project_iam_member" "github_vertex_ai" {
-  project = var.project_id
-  role    = "roles/aiplatform.user"
-  member  = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-# Allow GitHub deployer SA to attach runtime service accounts when deploying Cloud Run revisions
-resource "google_service_account_iam_member" "github_act_as_web" {
-  service_account_id = google_service_account.web.name
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-resource "google_service_account_iam_member" "github_act_as_api" {
-  service_account_id = google_service_account.api.name
-  role               = "roles/iam.serviceAccountUser"
-  member             = "serviceAccount:${google_service_account.github_deployer.email}"
-}
-
-# =============================================================================
-# Workload Identity Federation (Keyless GitHub Actions OIDC)
-# =============================================================================
-
-resource "google_iam_workload_identity_pool" "github" {
-  workload_identity_pool_id = "github-actions-pool"
-  display_name              = "GitHub Actions Pool"
-  description               = "OIDC identity pool for GitHub Actions deployments"
-  depends_on                = [google_project_service.apis]
-}
-
-resource "google_iam_workload_identity_pool_provider" "github" {
-  workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
-  workload_identity_pool_provider_id = "github-oidc-provider"
-  display_name                       = "GitHub OIDC Provider"
-
-  oidc {
-    issuer_uri = "https://token.actions.githubusercontent.com"
-  }
-
-  attribute_mapping = {
-    "google.subject"       = "assertion.sub"
-    "attribute.actor"      = "assertion.actor"
-    "attribute.repository" = "assertion.repository"
-    "attribute.ref"        = "assertion.ref"
-  }
-
-  # Restrict authentication strictly to this GitHub repository
-  attribute_condition = "assertion.repository == '${var.github_repository}'"
-}
-
-resource "google_service_account_iam_member" "github_wif_binding" {
-  service_account_id = google_service_account.github_deployer.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository/${var.github_repository}"
 }
 
 # =============================================================================

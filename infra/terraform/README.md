@@ -2,59 +2,58 @@
 
 This directory provisions a parallel Google Cloud Run deployment for `seifbassem.com` in `europe-west1`, allowing full end-to-end testing on `*.run.app` before cutting over DNS from Azure.
 
-## Architecture
+## Two-Layer Design (Safe to Destroy & Recreate)
 
-- **Cloud Run (`portfolio-web`)**: Public Astro 5 SSR frontend (`min_instance_count = 0`, `512Mi`, `1 vCPU`).
-- **Cloud Run (`portfolio-api`)**: Private IAM-only FastAPI AI assistant (`--no-allow-unauthenticated`). Only `portfolio-web-sa` holds `roles/run.invoker`.
-- **Vertex AI (`google-genai`)**:
-  - Stage 2 RAG streaming: `gemini-3.8-flash` (default, `thinking_level = LOW`; swappable to `gemini-4-hydrogen` via `gemini_model` variable or Cloud Run env var `GEMINI_MODEL`).
-  - Stage 1 classifier: `gemini-3.5-flash-lite` (`GEMINI_CLASSIFIER_MODEL`).
-  - Embeddings: `text-embedding-005` (768 dimensions).
-- **Cloud Firestore (Native mode)**:
-  - `portfolio_chunks` collection with a 768-dim flat vector index (`COSINE` distance).
-  - `ratelimits` collection for persistent per-IP SlowAPI rate limiting.
-- **Artifact Registry (`portfolio`)**: Private Docker repository in `europe-west1` with a cleanup policy keeping the 5 newest image versions (stays within the 0.5 GB free tier).
-- **Workload Identity Federation (WIF)**: Keyless GitHub Actions OIDC authentication restricted to `sebassem/my-portfolio-page`.
+1. **One-Time Bootstrap (`bootstrap-github.sh`):** Creates the long-lived Workload Identity Federation (WIF) pool/provider, `github-deployer-sa`, and GCS Terraform state bucket **outside** of Terraform state. This guarantees `terraform destroy` never breaks GitHub Actions auth or hits GCP's 30-day WIF soft-delete window.
+2. **App Terraform (`main.tf`):** Manages Cloud Run (`portfolio-web`, `portfolio-api`), Artifact Registry (`portfolio`), Firestore Native + 768-dim vector index, and least-privilege runtime service accounts (`portfolio-web-sa`, `portfolio-api-sa`), with state stored in GCS.
 
 ## Parallel Deployment Steps
 
-1. **Provision GCP infrastructure:**
-   ```bash
-   cd infra/terraform
-   cp terraform.tfvars.example terraform.tfvars
-   # Edit terraform.tfvars and set project_id
-   terraform init
-   terraform apply
-   ```
-   *(If your project already has a `(default)` Firestore database, import it first: `terraform import google_firestore_database.default "projects/<PROJECT_ID>/databases/(default)"`.)*
+### 1. Run the One-Time Bootstrap Script (Local)
+Authenticate with `gcloud auth login` to your target GCP project/org, then run:
+```bash
+chmod +x infra/terraform/bootstrap-github.sh
+./infra/terraform/bootstrap-github.sh <YOUR_GCP_PROJECT_ID> europe-west1 sebassem/my-portfolio-page
+```
+The script creates:
+- GCS bucket `gs://<YOUR_GCP_PROJECT_ID>-tfstate` (uniform access + versioning enabled)
+- Workload Identity Pool (`github-actions-pool`) + OIDC Provider (`github-oidc-provider`)
+- Service Account `github-deployer-sa` with WIF binding and Terraform/CI/CD IAM roles
 
-2. **Configure GitHub Repository Secrets & Variables:**
-   Copy the Terraform outputs into **Settings -> Secrets and variables -> Actions**:
-   - **Repository Variables**:
-     - `GCP_PROJECT_ID` = `<your-gcp-project-id>`
-     - `GCP_REGION` = `europe-west1`
-   - **Repository Secrets**:
-     - `GCP_WORKLOAD_IDENTITY_PROVIDER` = output `workload_identity_provider`
-     - `GCP_SERVICE_ACCOUNT` = output `github_deployer_service_account`
+### 2. Add Printed Values to GitHub
+Go to **Repository -> Settings -> Secrets and variables -> Actions**:
+- **Variables:**
+  - `GCP_PROJECT_ID`
+  - `GCP_REGION` (`europe-west1`)
+  - `GCP_TF_STATE_BUCKET` (`<YOUR_GCP_PROJECT_ID>-tfstate`)
+- **Secrets:**
+  - `GCP_WORKLOAD_IDENTITY_PROVIDER`
+  - `GCP_SERVICE_ACCOUNT`
 
-3. **Run the initial parallel deployments (GitHub Actions -> `workflow_dispatch`):**
-   - Run **GCP - Ingest Portfolio Content to Firestore Vector Search** (`gcp-ingest-portfolio.yml`) to embed all 26 portfolio files (Markdown + `SeifBassem.pdf`) into Firestore.
-   - Run **GCP - Build and Deploy API (Cloud Run)** (`gcp-build-api.yml`).
-   - Run **GCP - Build and Deploy Astro Web (Cloud Run)** (`gcp-build-astro.yml`).
+### 3. Deploy App Infrastructure (GitHub Actions or Local)
+**Via GitHub Actions:**
+Run **GCP - Terraform Infrastructure (Plan / Apply / Destroy)** (`gcp-deploy-infra.yml`) with `action = apply` (and optionally pick `gemini_model = gemini-3.8-flash` or `gemini-4-hydrogen`).
 
-4. **Test on the Cloud Run URL:**
-   - Open the `portfolio_web_url` output from Terraform.
-   - Verify homepage, portfolio items, dynamic blog posts, AI assistant streaming (on-topic + off-topic + rate limit after 3 questions).
-   - Verify direct unauthenticated `curl` to `portfolio_api_url` returns `403 Forbidden`.
+**Or locally:**
+```bash
+cd infra/terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars and set project_id
+terraform init \
+  -backend-config="bucket=<YOUR_GCP_PROJECT_ID>-tfstate" \
+  -backend-config="prefix=portfolio/prod"
+terraform apply
+```
+*(If your project already has a `(default)` Firestore database, import it once: `terraform import google_firestore_database.default "projects/<PROJECT_ID>/databases/(default)"`.)*
 
-5. **Switch Models Anytime (Zero Code Changes):**
-   To test `gemini-4-hydrogen` instead of `gemini-3.8-flash`:
-   ```bash
-   gcloud run services update portfolio-api \
-     --region europe-west1 \
-     --update-env-vars GEMINI_MODEL=gemini-4-hydrogen
-   ```
+### 4. Deploy Code & Ingest Portfolio Docs
+Trigger these 3 workflows via **Actions -> Run workflow**:
+1. **GCP - Ingest Portfolio Content to Firestore Vector Search** (`gcp-ingest-portfolio.yml`)
+2. **GCP - Build and Deploy API (Cloud Run)** (`gcp-build-api.yml`)
+3. **GCP - Build and Deploy Astro Web (Cloud Run)** (`gcp-build-astro.yml`)
 
-6. **Cutover & Azure Cleanup (when ready):**
-   - Map `seifbassem.com` in Cloud Run domain mappings (or Cloudflare Worker/CNAME) and update Cloudflare DNS.
-   - Monitor for 48 hours, then remove the Azure Resource Group and legacy Azure Bicep/workflow files in a follow-up PR.
+### 5. Test & Cutover
+- Open the `portfolio_web_url` (`*.run.app`) from Terraform outputs and test the site + AI assistant.
+- Verify direct unauthenticated `curl` to `portfolio_api_url` returns `403 Forbidden`.
+- Tear down cleanly anytime via `gcp-deploy-infra.yml` (`action = destroy`) without affecting GitHub Actions auth or GCS state.
+- When ready for production cutover, map `seifbassem.com` in Cloud Run and update Cloudflare DNS.
