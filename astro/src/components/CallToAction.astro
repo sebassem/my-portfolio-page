@@ -166,8 +166,17 @@ import svgHl from "../assets/hl.svg";
     if (e.key === "Escape") closeModal();
   });
 
-  // Warm up container on page load (fire and forget)
-  warmupBackend();
+  // Warm up backend only when the visitor interacts with the AI input
+  // (avoids waking portfolio-api on passive visits or JS-executing crawlers)
+  let hasWarmedUp = false;
+  function triggerWarmupOnce() {
+    if (!hasWarmedUp) {
+      hasWarmedUp = true;
+      warmupBackend();
+    }
+  }
+  aiQuestion?.addEventListener("focus", triggerWarmupOnce, { once: true });
+  aiQuestion?.addEventListener("pointerenter", triggerWarmupOnce, { once: true });
 
   const charCount = document.getElementById("char-count");
 
