@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCloudRunIdToken } from '../../utils/cloudRunAuth';
 
 export const POST: APIRoute = async ({ request }) => {
   // Use process.env for runtime environment variables in Node.js
@@ -28,15 +29,28 @@ export const POST: APIRoute = async ({ request }) => {
         headers: { 'Content-Type': 'application/json' }
       });
     }
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      // Forward client IP headers for rate limiting
+      'X-Forwarded-For': request.headers.get('x-forwarded-for') || '',
+    };
+
+    const cfConnectingIp = request.headers.get('cf-connecting-ip');
+    if (cfConnectingIp) {
+      headers['CF-Connecting-IP'] = cfConnectingIp;
+    }
+
+    // Attach Google OIDC ID token when running on Cloud Run (null on Azure/local)
+    const idToken = await getCloudRunIdToken(AI_API_URL);
+    if (idToken) {
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
     
     // Forward request to backend API with streaming
     const response = await fetch(`${AI_API_URL}/ask`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // Forward client IP for rate limiting
-        'X-Forwarded-For': request.headers.get('x-forwarded-for') || '',
-      },
+      headers,
       body: JSON.stringify(body),
     });
 

@@ -1,0 +1,12 @@
+# Requirements for gcp_app.py (Google Cloud Run + Vertex AI + Firestore)
+# IMPORTANT: All versions are strictly pinned (==) to prevent supply chain attacks.
+# Regenerate requirements-gcp.txt from a clean venv via `pip freeze`.
+fastapi==0.135.1
+google-cloud-firestore==2.34.1
+google-genai==3.6.1
+pydantic==2.14.4
+pypdf==7.2.0
+python-dotenv==1.2.4
+pyyaml==6.0.3
+slowapi==0.1.9
+uvicorn[standard]==0.43.0
