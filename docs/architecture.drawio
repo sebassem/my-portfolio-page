@@ -1,0 +1,114 @@
+<mxGraphModel adaptiveColors="auto" dx="1280" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="760" background="#FFFFFF">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="title" value="&lt;b&gt;seifbassem.com: High-Level Google Cloud Architecture&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:12px&quot;&gt;Cloudflare Edge · Cloud Run (Scale-to-Zero) · Vertex AI · Firestore Native Vector Search · Keyless WIF CI/CD&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="16" width="760" height="44" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="user" value="&lt;b&gt;Visitor Browser&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;https://seifbassem.com&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="165" width="150" height="70" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="cf_box" value="&lt;b&gt;Cloudflare (Free)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#9A3412&quot; style=&quot;font-size:11px&quot;&gt;DNS · CDN · WAF&lt;br&gt;SSL Full (strict)&lt;br&gt;www → apex 301&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#F97316;strokeWidth=1.5;fontSize=12;fontColor=#7C2D12;" vertex="1" parent="1">
+      <mxGeometry x="235" y="150" width="165" height="100" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="blog_feed" value="&lt;b&gt;blog.seifbassem.com&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px&quot;&gt;/posts.json (1h cache)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+      <mxGeometry x="235" y="340" width="165" height="64" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="gcp_container" value="&lt;b&gt;Google Cloud Platform (europe-west1)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=30;rounded=1;fillColor=#F8FAFC;strokeColor=#4285F4;strokeWidth=2;fontSize=13;fontColor=#1D4ED8;swimlaneFillColor=#F8FAFC;" vertex="1" parent="1">
+      <mxGeometry x="455" y="75" width="795" height="450" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="cloudrun_group" value="&lt;b&gt;Cloud Run v2 (Serverless · Scale-to-Zero)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=26;rounded=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.5;fontSize=12;fontColor=#1E40AF;swimlaneFillColor=#EFF6FF;" vertex="1" parent="gcp_container">
+      <mxGeometry x="25" y="45" width="435" height="230" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="web_svc" value="&lt;b&gt;portfolio-web&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Astro 5 SSR · Node 22&lt;br&gt;Public (allUsers)&lt;br&gt;SA: portfolio-web-sa&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="cloudrun_group">
+      <mxGeometry x="20" y="55" width="165" height="115" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="api_svc" value="&lt;b&gt;portfolio-api&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;FastAPI · Python 3.12&lt;br&gt;Private (IAM-only)&lt;br&gt;SA: portfolio-api-sa&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="cloudrun_group">
+      <mxGeometry x="250" y="55" width="165" height="115" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_web_api" value="&lt;b&gt;OIDC ID Token&lt;/b&gt;&lt;br&gt;run.invoker" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1D4ED8;strokeWidth=1.5;fontSize=10;fontColor=#1E3A8A;labelBackgroundColor=#EFF6FF;" edge="1" source="web_svc" target="api_svc" parent="cloudrun_group">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="vertex_ai" value="&lt;b&gt;Vertex AI (google-genai)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Stage 1: gemini-3.5-flash-lite&lt;br&gt;Stage 2: gemini-3.8-flash (SSE)&lt;br&gt;Embeddings: text-embedding-005&lt;br&gt;&lt;i&gt;(Parameterized via Terraform)&lt;/i&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;fontSize=12;fontColor=#14532D;" vertex="1" parent="gcp_container">
+      <mxGeometry x="520" y="45" width="245" height="115" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="firestore" value="&lt;b&gt;Cloud Firestore (Native)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;• portfolio_chunks (768-dim COSINE)&lt;br&gt;• ratelimits (3/day per IP via SlowAPI)&lt;br&gt;&lt;i&gt;Always-Free Tier&lt;/i&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCE8;strokeColor=#CA8A04;strokeWidth=1.5;fontSize=12;fontColor=#713F12;" vertex="1" parent="gcp_container">
+      <mxGeometry x="520" y="190" width="245" height="105" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="artifact_reg" value="&lt;b&gt;Artifact Registry&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Private Docker Repo&lt;br&gt;Keep 5 recent versions&lt;br&gt;(0.5 GB Free Tier)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="gcp_container">
+      <mxGeometry x="25" y="325" width="205" height="95" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="gcs_state" value="&lt;b&gt;Cloud Storage (GCS)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Private Terraform State&lt;br&gt;Uniform IAM + Versioning&lt;br&gt;Public Access Prevention&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="gcp_container">
+      <mxGeometry x="255" y="325" width="205" height="95" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_api_vertex" value="ADC&lt;br&gt;aiplatform.user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=1.5;fontSize=10;fontColor=#166534;labelBackgroundColor=#F8FAFC;" edge="1" source="api_svc" target="vertex_ai" parent="gcp_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_api_fs" value="ADC&lt;br&gt;datastore.user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#CA8A04;strokeWidth=1.5;fontSize=10;fontColor=#854D0E;labelBackgroundColor=#F8FAFC;" edge="1" source="api_svc" target="firestore" parent="gcp_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_ar_run" value="Native IAM Pull" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#64748B;strokeWidth=1.5;fontSize=10;fontColor=#475569;labelBackgroundColor=#F8FAFC;" edge="1" source="artifact_reg" target="cloudrun_group" parent="gcp_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="cicd_container" value="&lt;b&gt;CI/CD &amp; Infrastructure as Code (Keyless WIF OIDC)&lt;/b&gt;" style="swimlane;whiteSpace=wrap;html=1;startSize=28;rounded=1;fillColor=#FAF5FF;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=12;fontColor=#5B21B6;swimlaneFillColor=#FAF5FF;" vertex="1" parent="1">
+      <mxGeometry x="30" y="565" width="1220" height="145" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="wif_box" value="&lt;b&gt;Workload Identity Federation (WIF)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Bootstrapped once via bootstrap-github.sh&lt;br&gt;Zero static JSON keys · Scoped to repo&lt;br&gt;SA: github-deployer-sa&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=12;fontColor=#4C1D95;" vertex="1" parent="cicd_container">
+      <mxGeometry x="25" y="40" width="320" height="90" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="gha_deploy" value="&lt;b&gt;GitHub Actions (deploy.yml)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Path-filtered CI/CD on push to main:&lt;br&gt;• Build &amp;amp; push Docker images → Artifact Registry&lt;br&gt;• Deploy Cloud Run &amp;amp; sync RAG docs → Firestore&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="cicd_container">
+      <mxGeometry x="385" y="40" width="340" height="90" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="gha_tf" value="&lt;b&gt;GitHub Actions (terraform.yml)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:11px&quot;&gt;Manual workflow_dispatch (plan / apply / destroy)&lt;br&gt;Manages Cloud Run, Artifact Registry, Firestore &amp;amp; IAM&lt;br&gt;Remote state stored in GCS&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=12;fontColor=#0F172A;" vertex="1" parent="cicd_container">
+      <mxGeometry x="765" y="40" width="430" height="90" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_user_cf" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" source="user" target="cf_box" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_cf_web" value="HTTPS +&lt;br&gt;CF-Connecting-IP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F97316;strokeWidth=1.5;fontSize=10;fontColor=#9A3412;labelBackgroundColor=#FFFFFF;" edge="1" source="cf_box" target="web_svc" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_web_blog" value="Fetch Latest Posts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#64748B;strokeWidth=1.5;fontSize=10;fontColor=#475569;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="web_svc" target="blog_feed" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_wif_deploy" value="OIDC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FAF5FF;" edge="1" source="wif_box" target="gha_deploy" parent="cicd_container">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_deploy_ar" value="Push Images" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.4;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" source="gha_deploy" target="artifact_reg" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_deploy_fs" value="Sync RAG Vectors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.85;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" source="gha_deploy" target="firestore" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e_tf_gcs" value="Terraform State" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#7C3AED;strokeWidth=1.5;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" source="gha_tf" target="gcs_state" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

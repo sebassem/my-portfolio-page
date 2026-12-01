@@ -12,6 +12,10 @@ A personal portfolio website with an AI assistant that answers questions about S
 
 This project consists of three main components running on Google Cloud Run (`europe-west1`):
 
+![seifbassem.com High-Level Google Cloud Architecture](docs/architecture.png)
+
+*Editable diagram source: [docs/architecture.drawio](docs/architecture.drawio) (open in [draw.io](https://app.diagrams.net/) or VS Code Draw.io Integration).*
+
 ### Frontend (`/astro`)
 - **Framework**: [Astro 5](https://astro.build/) with Node.js SSR (`@astrojs/node`)
 - **Styling**: Tailwind CSS v4 (Neo-brutalist theme)
