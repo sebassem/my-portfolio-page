@@ -1,6 +1,6 @@
 # Seif's AI-Powered Portfolio
 
-A personal portfolio website with an AI assistant that answers questions about Seif's professional expertise. Built with Astro 5, FastAPI, Vertex AI, and Cloud Firestore, and deployed on Google Cloud Run behind Cloudflare.
+A personal portfolio website with an AI assistant that answers questions about Seif's professional expertise. Built with Astro 5, FastAPI, Gemini platform, and Cloud Firestore, and deployed on Google Cloud Run behind Cloudflare.
 
 ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?style=flat&logo=google-cloud&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=flat&logo=terraform&logoColor=white)
@@ -22,7 +22,7 @@ This project consists of three main components running on Google Cloud Run (`eur
 
 ### Backend API (`/app`)
 - **Framework**: FastAPI with Python 3.12 (private IAM-only Cloud Run service)
-- **AI/ML Stack (Vertex AI via `google-genai`)**:
+- **AI/ML Stack (Gemini platform via `google-genai`)**:
   - **Stage 1 Classification**: `gemini-3.5-flash-lite` (filters off-topic questions before RAG)
   - **Stage 2 RAG Streaming**: `gemini-3.8-flash` (`thinking_level=LOW`, parameterized via `GEMINI_MODEL` env var / Terraform)
   - **Embeddings**: `text-embedding-005` (768 dimensions)
@@ -40,7 +40,7 @@ This project consists of three main components running on Google Cloud Run (`eur
   - Cloud Run v2 (`portfolio-web` public, `portfolio-api` private IAM-only)
   - Artifact Registry (private Docker repo with automated cleanup policy)
   - Cloud Firestore (Native mode + 768-dim vector index)
-  - Vertex AI (ADC via least-privilege service accounts)
+  - Gemini platform (ADC via least-privilege service accounts)
 
 ## Project Structure
 
@@ -50,7 +50,7 @@ This project consists of three main components running on Google Cloud Run (`eur
 │   └── terraform.yml             # Manual Terraform plan / apply / destroy
 │
 ├── app/                          # Python FastAPI backend
-│   ├── main.py                   # FastAPI application (Vertex AI + Firestore)
+│   ├── main.py                   # FastAPI application (Gemini platform + Firestore)
 │   ├── prompts.yaml              # AI system prompts configuration
 │   ├── requirements.in           # Direct pinned dependencies
 │   ├── requirements.txt          # Full strictly pinned lockfile
