@@ -1,18 +1,5 @@
-"""Storage backends for rate limiting and caching."""
+"""Storage backends for rate limiting."""
 
-__all__: list[str] = []
+from .firestore_storage import FirestoreStorage
 
-try:
-    from .azure_table_storage import AzureTableStorage
-
-    __all__.append("AzureTableStorage")
-except ImportError:
-    pass
-
-try:
-    from .firestore_storage import FirestoreStorage
-
-    __all__.append("FirestoreStorage")
-except ImportError:
-    pass
-
+__all__ = ["FirestoreStorage"]

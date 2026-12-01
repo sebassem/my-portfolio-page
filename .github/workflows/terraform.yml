@@ -1,4 +1,4 @@
-name: GCP - Terraform Infrastructure (Plan / Apply / Destroy)
+name: Terraform Infrastructure (Plan / Apply / Destroy)
 
 on:
   workflow_dispatch:
@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
 
-      - name: Authenticate to Google Cloud (Keyless WIF OIDC)
+      - name: Authenticate to Google Cloud (WIF OIDC)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
