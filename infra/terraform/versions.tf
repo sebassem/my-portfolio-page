@@ -8,11 +8,9 @@ terraform {
     }
   }
 
-  # Optional: Configure a GCS bucket for remote state once created:
-  # backend "gcs" {
-  #   bucket = "<your-terraform-state-bucket>"
-  #   prefix = "portfolio/prod"
-  # }
+  # Configured via -backend-config="bucket=<GCP_TF_STATE_BUCKET>" -backend-config="prefix=portfolio/prod"
+  # Create the bucket once using ./bootstrap-github.sh
+  backend "gcs" {}
 }
 
 provider "google" {

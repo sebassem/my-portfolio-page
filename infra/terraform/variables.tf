@@ -21,12 +21,6 @@ variable "vertex_ai_location" {
   default     = "global"
 }
 
-variable "github_repository" {
-  description = "GitHub repository in owner/repo format allowed to authenticate via Workload Identity Federation"
-  type        = string
-  default     = "sebassem/my-portfolio-page"
-}
-
 variable "gemini_model" {
   description = "Primary Vertex AI Gemini model for Stage 2 RAG streaming answers (e.g. gemini-3.8-flash or gemini-4-hydrogen)"
   type        = string

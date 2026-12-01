@@ -1,4 +1,4 @@
-name: GCP - Terraform Infrastructure (Plan / Apply)
+name: GCP - Terraform Infrastructure (Plan / Apply / Destroy)
 
 on:
   workflow_dispatch:
@@ -11,6 +11,7 @@ on:
         options:
           - plan
           - apply
+          - destroy
       gemini_model:
         description: "Vertex AI Gemini model (e.g. gemini-3.8-flash or gemini-4-hydrogen)"
         required: false
@@ -24,6 +25,7 @@ permissions:
 env:
   GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
   GCP_REGION: ${{ vars.GCP_REGION || 'europe-west1' }}
+  GCP_TF_STATE_BUCKET: ${{ vars.GCP_TF_STATE_BUCKET }}
 
 jobs:
   terraform:
@@ -36,6 +38,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate required repository variables
+        run: |
+          if [[ -z "${GCP_PROJECT_ID}" || -z "${GCP_TF_STATE_BUCKET}" ]]; then
+            echo "::error::GCP_PROJECT_ID and GCP_TF_STATE_BUCKET repository variables must be set. Run infra/terraform/bootstrap-github.sh first."
+            exit 1
+          fi
+
       - name: Authenticate to Google Cloud (Keyless WIF OIDC)
         uses: google-github-actions/auth@v2
         with:
@@ -47,13 +56,17 @@ jobs:
         with:
           terraform_version: "1.9.8"
 
-      - name: Terraform Init
-        run: terraform init
+      - name: Terraform Init (GCS Remote State)
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ env.GCP_TF_STATE_BUCKET }}" \
+            -backend-config="prefix=portfolio/prod"
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Plan
+        if: inputs.action == 'plan' || inputs.action == 'apply'
         run: |
           terraform plan \
             -var="project_id=${{ env.GCP_PROJECT_ID }}" \
@@ -64,3 +77,11 @@ jobs:
       - name: Terraform Apply
         if: inputs.action == 'apply'
         run: terraform apply -auto-approve tfplan
+
+      - name: Terraform Destroy
+        if: inputs.action == 'destroy'
+        run: |
+          terraform destroy -auto-approve \
+            -var="project_id=${{ env.GCP_PROJECT_ID }}" \
+            -var="region=${{ env.GCP_REGION }}" \
+            -var="gemini_model=${{ inputs.gemini_model }}"

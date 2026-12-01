@@ -14,5 +14,4 @@ gemini_classifier_model = "gemini-3.5-flash-lite"
 gemini_thinking_level   = "LOW"                   # LOW, MEDIUM, HIGH
 embedding_model         = "text-embedding-005"
 
-rate_limit        = "3/day"
-github_repository = "sebassem/my-portfolio-page"
+rate_limit = "3/day"
