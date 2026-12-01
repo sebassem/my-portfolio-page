@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getCloudRunIdToken } from '../../utils/cloudRunAuth';
 
 export const GET: APIRoute = async () => {
   const AI_API_URL = process.env.AI_API_URL;
@@ -11,8 +12,14 @@ export const GET: APIRoute = async () => {
   }
 
   try {
+    const headers: Record<string, string> = {};
+    const idToken = await getCloudRunIdToken(AI_API_URL);
+    if (idToken) {
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
+
     // Call the backend root endpoint to warm it up
-    const response = await fetch(`${AI_API_URL}/`);
+    const response = await fetch(`${AI_API_URL}/`, { headers });
     const data = await response.json();
     
     return new Response(JSON.stringify(data), {

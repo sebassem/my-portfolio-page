@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (gitignored) and fill in your GCP Project ID
+project_id = "your-gcp-project-id"
+
+# Primary region for Cloud Run, Artifact Registry, Firestore, and Embeddings
+region             = "europe-west1"
+firestore_location = "europe-west1"
+
+# Vertex AI location for Gemini 3.8 / 4 models (global recommended)
+vertex_ai_location = "global"
+
+# Models (easily swappable without code changes)
+gemini_model            = "gemini-3.8-flash"      # or "gemini-4-hydrogen"
+gemini_classifier_model = "gemini-3.5-flash-lite"
+gemini_thinking_level   = "LOW"                   # LOW, MEDIUM, HIGH
+embedding_model         = "text-embedding-005"
+
+rate_limit        = "3/day"
+github_repository = "sebassem/my-portfolio-page"
