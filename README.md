@@ -1,112 +1,98 @@
 # Seif's AI-Powered Portfolio
 
-A personal portfolio website with an AI assistant that answers questions about Seif's professional expertise. Built with Astro, FastAPI, and deployed on Azure Container Apps.
+A personal portfolio website with an AI assistant that answers questions about Seif's professional expertise. Built with Astro 5, FastAPI, Vertex AI, and Cloud Firestore, and deployed on Google Cloud Run behind Cloudflare.
 
-![Azure](https://img.shields.io/badge/Azure-0089D6?style=flat&logo=microsoft-azure&logoColor=white)
+![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?style=flat&logo=google-cloud&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=flat&logo=terraform&logoColor=white)
 ![Astro](https://img.shields.io/badge/Astro-FF5D01?style=flat&logo=astro&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
 
-## 🏗️ Architecture
+## Architecture
 
-This project consists of three main components:
-
-![Screenshot showing the diagram](https://images.seifbassem.com/images/Posts/AI-portfolio-website/diagram.png)
+This project consists of three main components running on Google Cloud Run (`europe-west1`):
 
 ### Frontend (`/astro`)
-- **Framework**: [Astro](https://astro.build/) with server-side rendering
-- **Styling**: Tailwind CSS v4
-- **Animations**: GSAP + Lottie
+- **Framework**: [Astro 5](https://astro.build/) with Node.js SSR (`@astrojs/node`)
+- **Styling**: Tailwind CSS v4 (Neo-brutalist theme)
 - **Features**:
-  - Portfolio showcase with project timeline
-  - Blog integration
-  - Real-time AI chat with streaming responses (SSE)
+  - Portfolio showcase with filterable timeline and modals
+  - Dynamic latest blog posts feed from `blog.seifbassem.com/posts.json`
+  - Real-time AI chat proxy (`/api/ask`, `/api/warmup`) authenticating to the private backend using short-lived Google OIDC ID tokens
 
 ### Backend API (`/app`)
-- **Framework**: FastAPI with Python 3.12
-- **AI/ML Stack**:
-  - **LLM**: DeepSeek V3.2 via Azure AI Foundry
-  - **Embeddings**: Azure OpenAI (text-embedding-ada-002)
-  - **RAG**: Azure AI Search for context retrieval
-  - **Inference**: LiteLLM for unified LLM interface
+- **Framework**: FastAPI with Python 3.12 (private IAM-only Cloud Run service)
+- **AI/ML Stack (Vertex AI via `google-genai`)**:
+  - **Stage 1 Classification**: `gemini-3.5-flash-lite` (filters off-topic questions before RAG)
+  - **Stage 2 RAG Streaming**: `gemini-3.8-flash` (`thinking_level=LOW`, parameterized via `GEMINI_MODEL` env var / Terraform)
+  - **Embeddings**: `text-embedding-005` (768 dimensions)
+  - **Vector Search**: Cloud Firestore Native Vector Search (`find_nearest`, `COSINE` distance)
 - **Features**:
-  - Two-stage classification (filters irrelevant questions)
   - Server-Sent Events (SSE) for streaming responses
-  - Rate limiting with Azure Table Storage persistence
-  - Response caching with configurable TTL
+  - Persistent per-IP rate limiting backed by Cloud Firestore (`3/day` default)
+  - Prompt injection input sanitization and in-memory TTL response caching
+  - Strictly `==`-pinned dependencies (`app/requirements.txt`)
 
-### Infrastructure (`/infra`)
-- **IaC**: Bicep with Azure Verified Modules
-- **Deployment Target**: Azure Container Apps
+### Infrastructure (`/infra/terraform`)
+- **IaC**: Terraform with GCS remote state
+- **Bootstrap**: One-time [bootstrap-github.sh](infra/terraform/bootstrap-github.sh) script for keyless GitHub Actions Workload Identity Federation (WIF) and private GCS state bucket
 - **Services**:
-  - Azure Container Registry
-  - Azure AI Foundry (LLM + Embeddings)
-  - Azure AI Search
-  - Azure Key Vault
-  - Azure Storage Account
+  - Cloud Run v2 (`portfolio-web` public, `portfolio-api` private IAM-only)
+  - Artifact Registry (private Docker repo with automated cleanup policy)
+  - Cloud Firestore (Native mode + 768-dim vector index)
+  - Vertex AI (ADC via least-privilege service accounts)
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-├── app/                          # Python FastAPI backend
-│   ├── litellm_app.py            # Main API application
-│   ├── prompts.yaml              # AI system prompts configuration
-│   ├── requirements.txt          # Python dependencies
-│   ├── Dockerfile                # Multi-stage Python container
-│   ├── services/                 # Business logic modules
-│   │   ├── sanitization.py       # Input sanitization
-│   │   └── streaming.py          # SSE streaming utilities
-│   └── storage/                  # Storage backends
-│       └── azure_table_storage.py # Rate limiting persistence
+├── .github/workflows/
+│   ├── deploy.yml                # Path-filtered CI/CD (API, Astro web, Firestore RAG ingest)
+│   └── terraform.yml             # Manual Terraform plan / apply / destroy
 │
-├── astro/                        # Astro frontend
+├── app/                          # Python FastAPI backend
+│   ├── main.py                   # FastAPI application (Vertex AI + Firestore)
+│   ├── prompts.yaml              # AI system prompts configuration
+│   ├── requirements.in           # Direct pinned dependencies
+│   ├── requirements.txt          # Full strictly pinned lockfile
+│   ├── Dockerfile                # Multi-stage non-root Python container
+│   ├── scripts/
+│   │   └── ingest_portfolio.py   # Chunks & embeds Markdown + PDF files into Firestore
+│   ├── services/
+│   │   ├── rag.py                # Firestore native vector search retrieval
+│   │   ├── sanitization.py       # Prompt injection sanitization
+│   │   └── streaming.py          # SSE streaming utilities
+│   └── storage/
+│       └── firestore_storage.py  # SlowAPI persistent rate limiting via Firestore
+│
+├── astro/                        # Astro 5 SSR frontend
 │   ├── src/
 │   │   ├── components/           # UI components
-│   │   ├── content/portfolio/    # Markdown portfolio items
-│   │   ├── pages/                # Route pages
-│   │   │   └── api/              # API routes (proxy to backend)
-│   │   └── services/             # Frontend services
-│   │       └── aiService.ts      # AI chat client
-│   ├── package.json
-│   ├── Dockerfile                # Multi-stage Node.js container
+│   │   ├── content/portfolio/    # Portfolio Markdown files + resume PDF
+│   │   ├── pages/api/            # SSR proxy routes (/api/ask, /api/warmup)
+│   │   └── utils/cloudRunAuth.ts # Cloud Run OIDC ID token fetcher & cache
+│   ├── Dockerfile                # Multi-stage non-root Node.js container
 │   └── astro.config.mjs
 │
-├── infra/                        # Azure infrastructure
-│   ├── main.bicep                # Main deployment template
-│   ├── main.bicepparam           # Parameters file
-│   └── modules/                  # Bicep modules
-│       ├── appEnvironment.bicep  # Container Apps Environment
-│       ├── certKeyvault.bicep    # SSL certificate management
-│       └── foundry.bicep         # Azure AI Foundry setup
-│
-└── cloudflare/                   # Cloudflare configuration (DNS/CDN)
+└── infra/terraform/              # Google Cloud Terraform configuration
+    ├── bootstrap-github.sh       # One-time WIF OIDC + GCS state bucket bootstrap
+    ├── main.tf                   # Cloud Run, Artifact Registry, Firestore, IAM
+    ├── variables.tf              # Parameterized model & region configuration
+    ├── outputs.tf                # Service URLs & Artifact Registry outputs
+    └── versions.tf               # Provider & GCS remote state backend
 ```
 
-## 🤖 AI Assistant Features
+## Deployment & Operations
 
-The AI assistant uses a two-stage approach:
+See [infra/terraform/README.md](infra/terraform/README.md) for full setup, model switching, and custom domain cutover instructions.
 
-1. **Classification Stage**: A lightweight prompt determines if the question is about Seif's professional work
-2. **RAG Stage**: For relevant questions, retrieves context from Azure AI Search and generates a response
-
-### Rate Limiting
-
-- Default: 3 requests per day per IP
-- Persistent across container restarts using Azure Table Storage
-- Fun, randomized messages when limits are exceeded
-
-### Caching
-
-- In-memory cache (resets on cold start)
-- Optional: Disk cache with Azure Files for persistence
-
-## 📝 License
+## License
 
 See [LICENSE](LICENSE) for details.
 
-## 👤 Author
+## Author
 
 **Seif Bassem** - Cloud Solution Architect
 
 - Website: [seifbassem.com](https://seifbassem.com)
-- GitHub: [@yourhandle](https://github.com/sebassem)
+- Blog: [blog.seifbassem.com](https://blog.seifbassem.com)
+- GitHub: [@sebassem](https://github.com/sebassem)

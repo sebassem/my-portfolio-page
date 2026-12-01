@@ -1,19 +1,12 @@
-# Requirements for litellm_app.py (simplified implementation)
-# IMPORTANT: All versions are pinned to prevent supply chain attacks.
-# Use `pip-compile requirements.in -o requirements.txt` to update.
-openai==3.60.0
+# Requirements for gcp_app.py (Google Cloud Run + Vertex AI + Firestore)
+# IMPORTANT: All versions are strictly pinned (==) to prevent supply chain attacks.
+# Regenerate requirements-gcp.txt from a clean venv via `pip freeze`.
+fastapi==0.135.1
+google-cloud-firestore==2.34.1
+google-genai==3.6.1
 pydantic==2.14.4
-pyyaml==6.0.4
-azure-identity==1.26.0b2
-azure-search-documents==12.2.0b1
-azure-data-tables==12.7.0
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
-# Pinned to 1.82.6 - versions 1.82.7 and 1.82.8 were compromised (supply chain attack by TeamPCP)
-# See: https://github.com/pypa/advisory-database/blob/main/vulns/litellm/PYSEC-2026-2.yaml
-litellm[caching]==1.83.0
+pypdf==7.2.0
 python-dotenv==1.2.4
-slowapi==0.1.10
-
-# Optional: For Redis caching (recommended for production)
-# redis>=5.0.0
+pyyaml==6.0.3
+slowapi==0.1.9
+uvicorn[standard]==0.43.0
