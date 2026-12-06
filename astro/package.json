@@ -14,12 +14,12 @@
     "marked": "^17.0.1"
   },
   "devDependencies": {
-    "@lottiefiles/dotlottie-wc": "^0.8.13",
-    "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.1.1",
+    "@lottiefiles/dotlottie-wc": "^0.12.2",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/dompurify": "^3.2.0",
     "astro": "^5.5.3",
-    "gsap": "^3.12.7",
+    "gsap": "^3.15.1",
     "tailwindcss": "^4.1.1"
   }
 }
