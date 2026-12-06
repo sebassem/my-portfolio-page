@@ -13,6 +13,7 @@ on:
     paths:
       - "app/**"
       - "astro/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       deploy_api:
@@ -63,7 +64,7 @@ jobs:
               - 'app/scripts/ingest_portfolio.py'
 
   validate-api:
-    name: Validate API Dependencies & Dockerfile
+    name: Test & Validate API
     needs: changes
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && needs.changes.outputs.api == 'true'
@@ -79,6 +80,19 @@ jobs:
           fi
           echo "All dependencies are strictly pinned."
 
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install dependencies & test tools
+        run: pip install -r app/requirements.txt pytest httpx
+
+      - name: Run FastAPI & RAG unit tests
+        run: PYTHONPATH=app pytest -v app/tests/
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -91,13 +105,45 @@ jobs:
           tags: portfolio-api:validation
 
   validate-web:
-    name: Validate Astro Dockerfile
+    name: Test & Validate Astro Web
     needs: changes
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && needs.changes.outputs.web == 'true'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: astro/package-lock.json
+
+      - name: Install & build Astro
+        working-directory: astro
+        run: |
+          npm ci
+          npm run build
+
+      - name: Smoke-test built Astro SSR server
+        working-directory: astro
+        run: |
+          HOST=127.0.0.1 PORT=4321 node ./dist/server/entry.mjs &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:4321/ >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          curl -sf http://127.0.0.1:4321/ | grep -qi "Seif"
+          curl -sf http://127.0.0.1:4321/sitemap.xml | grep -q "<urlset"
+          curl -sf http://127.0.0.1:4321/robots.txt | grep -qi "Sitemap:"
+          echo "Astro SSR smoke tests passed."
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -240,3 +286,35 @@ jobs:
           EMBEDDING_LOCATION: ${{ env.GCP_REGION }}
           EMBEDDING_MODEL: text-embedding-005
         run: python app/scripts/ingest_portfolio.py
+
+  post-deploy-smoke-test:
+    name: Post-Deploy Live Smoke Test (seifbassem.com)
+    needs: [deploy-api, deploy-web]
+    runs-on: ubuntu-latest
+    if: |
+      always() &&
+      (needs.deploy-api.result == 'success' || needs.deploy-web.result == 'success') &&
+      needs.deploy-api.result != 'failure' &&
+      needs.deploy-web.result != 'failure'
+    steps:
+      - name: Verify live homepage, sitemap, and AI backend warmup
+        run: |
+          check_url() {
+            local url="$1"
+            local expected="$2"
+            for attempt in 1 2 3 4 5; do
+              body=$(curl -sfL --max-time 20 "$url" || true)
+              if echo "$body" | grep -qi "$expected"; then
+                echo "PASS: $url (matched '$expected')"
+                return 0
+              fi
+              echo "Attempt $attempt failed for $url, retrying in 5s..."
+              sleep 5
+            done
+            echo "::error::Post-deploy smoke test failed for $url"
+            return 1
+          }
+
+          check_url "https://seifbassem.com/" "Seif"
+          check_url "https://seifbassem.com/sitemap.xml" "<urlset"
+          check_url "https://seifbassem.com/api/warmup" "healthy"
