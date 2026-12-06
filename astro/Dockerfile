@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # Dependencies stage - install production deps separately
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 
 WORKDIR /app
 
@@ -36,7 +36,7 @@ RUN npm ci --omit=dev --no-audit --no-fund && \
     find /app/node_modules -type d -name "__tests__" -exec rm -rf {} + 2>/dev/null || true
 
 # Production stage - minimal runtime
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 
 # Install dumb-init for proper signal handling
 RUN apk add --no-cache dumb-init && \
