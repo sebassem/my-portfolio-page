@@ -1,7 +1,7 @@
 # =============================================================================
 # Stage 1: Builder - Install strictly pinned GCP dependencies
 # =============================================================================
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -36,7 +36,7 @@ RUN pip install --no-compile -r requirements.txt && \
 # =============================================================================
 # Stage 2: Runtime - Minimal non-root Cloud Run container
 # =============================================================================
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
