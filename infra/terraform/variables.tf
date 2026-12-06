@@ -51,6 +51,12 @@ variable "rate_limit" {
   default     = "3/day"
 }
 
+variable "global_daily_limit" {
+  description = "Global daily request cap across all IPs (circuit-breaker against distributed abuse)"
+  type        = number
+  default     = 100
+}
+
 variable "initial_api_image" {
   description = "Initial placeholder image for portfolio-api before CI/CD deploys the built image"
   type        = string

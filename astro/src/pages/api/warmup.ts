@@ -1,7 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getCloudRunIdToken } from '../../utils/cloudRunAuth';
+import { verifyOriginSecret } from '../../utils/requestSecurity';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ request }) => {
+  if (!verifyOriginSecret(request)) {
+    return new Response(JSON.stringify({ status: 'error', message: 'Forbidden' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   const AI_API_URL = process.env.AI_API_URL;
   
   if (!AI_API_URL) {
