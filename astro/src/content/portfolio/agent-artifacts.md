@@ -1,7 +1,7 @@
 ---
 name: "Agent Artifacts: My day-to-day AI Skills, Agents & Plugins"
 category: ["AI", "Community"]
-cover: "/images/posts/agent-artifacts-repo/banner.jpg"
+cover: "https://images.seifbassem.com/images/Posts/agent-artifacts-repo/banner.jpg"
 link: "https://github.com/sebassem/agent-artifacts"
 order: 1
 featured: true
