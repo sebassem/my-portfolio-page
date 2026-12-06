@@ -288,7 +288,7 @@ jobs:
         run: python app/scripts/ingest_portfolio.py
 
   post-deploy-smoke-test:
-    name: Post-Deploy Live Smoke Test (seifbassem.com)
+    name: Post-Deploy Live Smoke Test (Cloud Run)
     needs: [deploy-api, deploy-web]
     runs-on: ubuntu-latest
     if: |
@@ -297,13 +297,31 @@ jobs:
       needs.deploy-api.result != 'failure' &&
       needs.deploy-web.result != 'failure'
     steps:
-      - name: Verify live homepage, sitemap, and AI backend warmup
+      - name: Authenticate to Google Cloud (WIF OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify live Cloud Run portfolio-web and portfolio-api
         run: |
+          WEB_URL=$(gcloud run services describe portfolio-web --region "${{ env.GCP_REGION }}" --format='value(status.url)')
+          API_URL=$(gcloud run services describe portfolio-api --region "${{ env.GCP_REGION }}" --format='value(status.url)')
+          API_TOKEN=$(gcloud auth print-identity-token --audiences="$API_URL")
+
           check_url() {
             local url="$1"
             local expected="$2"
+            local auth_header="${3:-}"
             for attempt in 1 2 3 4 5; do
-              body=$(curl -sfL --max-time 20 "$url" || true)
+              if [[ -n "$auth_header" ]]; then
+                body=$(curl -sfL --max-time 20 -H "Authorization: Bearer $auth_header" "$url" || true)
+              else
+                body=$(curl -sfL --max-time 20 "$url" || true)
+              fi
               if echo "$body" | grep -qi "$expected"; then
                 echo "PASS: $url (matched '$expected')"
                 return 0
@@ -315,6 +333,6 @@ jobs:
             return 1
           }
 
-          check_url "https://seifbassem.com/" "Seif"
-          check_url "https://seifbassem.com/sitemap.xml" "<urlset"
-          check_url "https://seifbassem.com/api/warmup" "healthy"
+          check_url "${WEB_URL}/" "Seif"
+          check_url "${WEB_URL}/sitemap.xml" "<urlset"
+          check_url "${API_URL}/" "healthy" "$API_TOKEN"
