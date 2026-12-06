@@ -35,7 +35,7 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pypdf==7.2.0
 python-dotenv==1.2.4
-pyyaml==6.0.3
+pyyaml==6.0.4
 requests==2.34.2
 slowapi==0.1.9
 sniffio==1.3.1
