@@ -1,7 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getCloudRunIdToken } from '../../utils/cloudRunAuth';
+import { verifyAllowedOrigin, verifyOriginSecret } from '../../utils/requestSecurity';
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!verifyOriginSecret(request) || !verifyAllowedOrigin(request)) {
+    return new Response(JSON.stringify({ message: 'Forbidden' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   // Use process.env for runtime environment variables in Node.js
   const AI_API_URL = process.env.AI_API_URL;
   

@@ -176,6 +176,10 @@ resource "google_cloud_run_v2_service" "api" {
         value = var.rate_limit
       }
       env {
+        name  = "GLOBAL_DAILY_LIMIT"
+        value = tostring(var.global_daily_limit)
+      }
+      env {
         name  = "FIRESTORE_DATABASE"
         value = google_firestore_database.default.name
       }

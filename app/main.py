@@ -69,6 +69,9 @@ CACHE_TTL = int(os.getenv("CACHE_TTL_SECONDS", "3600"))
 # Rate limit per client IP (default: 3 requests per day)
 RATE_LIMIT = os.getenv("RATE_LIMIT", "3/day")
 
+# Global daily circuit-breaker across all IPs (protects against distributed botnets)
+GLOBAL_DAILY_LIMIT = int(os.getenv("GLOBAL_DAILY_LIMIT", "100"))
+
 # Maximum question length (matches client-side validation)
 MAX_QUESTION_LENGTH = 4000
 
@@ -321,7 +324,7 @@ async def stream_ai_response(question: str) -> AsyncGenerator[str, None]:
         collected_chunks: List[str] = []
         stream = await client.aio.models.generate_content_stream(
             model=GEMINI_MODEL,
-            contents=question,
+            contents=f"<user_question>\n{question}\n</user_question>",
             config=config,
         )
 
@@ -341,8 +344,23 @@ async def stream_ai_response(question: str) -> AsyncGenerator[str, None]:
             print(f"Rate limit error during streaming: {e}")
             yield sse_message(error="rate_limited")
         else:
-            print(f"LLM streaming error: {e}")
-            yield sse_message(error=str(e))
+            print(f"LLM streaming error: {type(e).__name__}: {e}")
+            yield sse_message(error="Something went wrong. Please try again later.")
+
+
+def check_global_daily_limit() -> bool:
+    """
+    Increment and check the global daily request counter across all IPs.
+    Returns True if within budget, False if the global daily circuit-breaker tripped.
+    """
+    if GLOBAL_DAILY_LIMIT <= 0:
+        return True
+    try:
+        count = limiter._storage.incr("__global_daily__", expiry=86400)
+        return count <= GLOBAL_DAILY_LIMIT
+    except Exception as e:
+        print(f"⚠️ Global daily limit check error: {e}")
+        return True
 
 
 # =============================================================================
@@ -351,7 +369,7 @@ async def stream_ai_response(question: str) -> AsyncGenerator[str, None]:
 
 app = FastAPI(
     title="Seif's AI Assistant API (GCP)",
-    description="Vertex AI + Firestore Vector Search assistant for seifbassem.com",
+    description="Gemini Platform + Firestore Vector Search assistant for seifbassem.com",
     version="3.0.0",
 )
 
@@ -389,7 +407,7 @@ async def root() -> Dict[str, str]:
 
 @app.post("/ask")
 @limiter.limit(RATE_LIMIT)
-async def ask_question(request: Request, question_request: QuestionRequest) -> StreamingResponse:
+async def ask_question(request: Request, question_request: QuestionRequest):
     """Process a question and stream the AI response as Server-Sent Events."""
     question = question_request.question.strip()
 
@@ -411,6 +429,16 @@ async def ask_question(request: Request, question_request: QuestionRequest) -> S
             create_fun_message_stream(),
             media_type="text/event-stream",
             headers=get_sse_headers(),
+        )
+
+    if not check_global_daily_limit():
+        print(f"🛑 Global daily limit ({GLOBAL_DAILY_LIMIT}) reached; rejecting request.")
+        return JSONResponse(
+            status_code=429,
+            content={
+                "error": "rate_limit_exceeded",
+                "message": "Seif's AI assistant is super popular today and has hit its daily capacity! Please try again tomorrow or reach out to Seif directly.",
+            },
         )
 
     return StreamingResponse(

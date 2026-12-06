@@ -110,3 +110,18 @@ def test_portfolio_ingestion_chunks_markdown_and_pdf():
     sources = {r["source"] for r in records}
     assert "SeifBassem.pdf" in sources
     assert all(r["chunk"].strip() for r in records)
+
+
+def test_prompts_enclose_user_question_in_xml_delimiters():
+    assert "<user_question>" in main.CLASSIFICATION_PROMPT
+    assert "</user_question>" in main.CLASSIFICATION_PROMPT
+    assert "<user_question>" in main.ASSISTANT_PROMPT
+
+
+def test_global_daily_limit_circuit_breaker(monkeypatch):
+    main.limiter._storage.clear("__global_daily__")
+    monkeypatch.setattr(main, "GLOBAL_DAILY_LIMIT", 2)
+    assert main.check_global_daily_limit() is True
+    assert main.check_global_daily_limit() is True
+    assert main.check_global_daily_limit() is False
+    main.limiter._storage.clear("__global_daily__")
