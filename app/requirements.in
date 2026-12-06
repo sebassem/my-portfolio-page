@@ -8,5 +8,5 @@ pydantic==2.14.4
 pypdf==7.2.0
 python-dotenv==1.2.4
 pyyaml==6.0.3
-slowapi==0.1.9
+slowapi==0.1.10
 uvicorn[standard]==0.43.0
