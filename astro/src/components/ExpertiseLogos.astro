@@ -17,34 +17,34 @@ const tools = [
   { name: "Google Cloud", icon: svgGoogleCloud },
   { name: "Gemini Enterprise", icon: svgGeminiEnterprise },
   { name: "Gemini Platform", icon: svgGeminiPlatform },
-  { name: "GKE", icon: svgGke },
   { name: "Cloud Run", icon: svgCloudRun },
-  { name: "Kubernetes", icon: svgKubernetes },
+  { name: "GKE", icon: svgGke },
   { name: "AI", icon: svgAiOps },
-  { name: "GitHub", icon: svgGithub },
-  { name: "Terraform", icon: svgTerraform },
   { name: "Azure", icon: svgAzure },
   { name: "Microsoft Foundry", icon: svgFoundry },
+  { name: "Kubernetes", icon: svgKubernetes },
+  { name: "Terraform", icon: svgTerraform },
   { name: "Bicep", icon: svgBicep },
+  { name: "GitHub", icon: svgGithub },
 ];
 ---
 
-<section class="py-5 px-5 bg-white border-y-2 border-black">
+<section class="py-6 px-5 bg-white border-y-2 border-black">
   <div class="max-w-5xl mx-auto">
-    <p class="text-center text-sm font-medium text-gray-500 uppercase tracking-wider mb-4">
+    <p class="text-center text-sm font-medium text-gray-500 uppercase tracking-wider mb-5">
       Technologies I work with
     </p>
-    <div class="flex flex-wrap justify-center items-center gap-8 md:gap-12">
+    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-6 gap-y-6 items-start justify-items-center">
       {tools.map((tool) => (
         <div class="group flex flex-col items-center gap-2 transition-transform hover:scale-110">
-          <img 
-            src={tool.icon.src} 
-            alt={tool.name} 
-            width="48" 
-            height="48"
-            class="transition-all duration-300"
+          <img
+            src={tool.icon.src}
+            alt={tool.name}
+            width="44"
+            height="44"
+            class="w-11 h-11 object-contain transition-all duration-300"
           />
-          <span class="text-xs text-center max-w-24 text-gray-600 group-hover:text-black transition-colors">
+          <span class="text-xs text-center leading-tight max-w-24 text-gray-600 group-hover:text-black transition-colors">
             {tool.name}
           </span>
         </div>
