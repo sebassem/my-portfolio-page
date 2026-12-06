@@ -3,7 +3,7 @@
 # Regenerate requirements-gcp.txt from a clean venv via `pip freeze`.
 fastapi==0.165.1
 google-cloud-firestore==2.34.1
-google-genai==3.6.1
+google-genai==3.7.0
 pydantic==2.14.4
 pypdf==7.2.0
 python-dotenv==1.2.4
