@@ -10,16 +10,16 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
-    "dompurify": "^3.5.0",
+    "dompurify": "^3.5.1",
     "marked": "^17.0.1"
   },
   "devDependencies": {
-    "@lottiefiles/dotlottie-wc": "^0.8.13",
-    "@tailwindcss/typography": "^0.5.19",
-    "@tailwindcss/vite": "^4.1.1",
+    "@lottiefiles/dotlottie-wc": "^0.12.2",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/dompurify": "^3.2.0",
     "astro": "^7.4.14",
-    "gsap": "^3.12.7",
+    "gsap": "^3.15.1",
     "tailwindcss": "^4.1.1"
   }
 }
