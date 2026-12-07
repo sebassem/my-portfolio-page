@@ -11,6 +11,12 @@ const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 // Fallback list of featured blog posts from blog.seifbassem.com
 export const blogPosts: BlogPost[] = [
   {
+    title: "Skills over MCP, tasks, and Human Sign-Off on Google Cloud",
+    url: "https://blog.seifbassem.com/blogs/posts/skills-tasks-mcp/",
+    image: "https://images.seifbassem.com/images/Posts/mcp-skills-tasks-gcp/banner.png",
+    date: "2026-12-07"
+  },
+  {
     title: "Pub/Sub AI Enrichment with Gemini and Jev",
     url: "https://blog.seifbassem.com/blogs/posts/ai-transformation-pubsub/",
     image: "https://images.seifbassem.com/images/Posts/pubsub-ai-transformation/banner.png",
@@ -21,12 +27,6 @@ export const blogPosts: BlogPost[] = [
     url: "https://blog.seifbassem.com/blogs/posts/gemini-enterprise-bigquery/",
     image: "https://images.seifbassem.com/images/Posts/gemini-enterprise-bq/banner.png",
     date: "2026-08-02"
-  },
-  {
-    title: "Building a portfolio website with an AI assistant",
-    url: "https://blog.seifbassem.com/blogs/posts/ai-portfolio-website/",
-    image: "https://images.seifbassem.com/images/Posts/AI-portfolio-website/banner.png",
-    date: "2026-01-31"
   },
   {
     title: "Self-Hosting LLMs on Kubernetes: Serving LLMs using vLLM",
