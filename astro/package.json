@@ -9,7 +9,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.1",
+    "@astrojs/node": "^11.1.15",
     "dompurify": "^3.5.0",
     "marked": "^17.0.1"
   },
