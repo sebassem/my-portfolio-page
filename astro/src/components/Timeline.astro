@@ -8,6 +8,14 @@ interface TimelineItem {
   highlights?: string[];
 }
 
+interface CompanyGroup {
+  id: string;
+  company: string;
+  logo?: string;
+  span: string;
+  roles: TimelineItem[];
+}
+
 interface Props {
   items: TimelineItem[];
 }
@@ -15,71 +23,363 @@ interface Props {
 const { items } = Astro.props;
 
 import svgUnderline from "../assets/underline.svg";
+
+function computeSpan(roles: TimelineItem[]): string {
+  if (roles.length === 1) return roles[0].year;
+  const newestParts = roles[0].year.split("-").map((s) => s.trim());
+  const oldestParts = roles[roles.length - 1].year.split("-").map((s) => s.trim());
+  const start = oldestParts[0] || roles[roles.length - 1].year;
+  const end = newestParts[newestParts.length - 1] || roles[0].year;
+  return `${start} - ${end}`;
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const groupedMap = new Map<string, TimelineItem[]>();
+for (const item of items) {
+  const existing = groupedMap.get(item.company);
+  if (existing) {
+    existing.push(item);
+  } else {
+    groupedMap.set(item.company, [item]);
+  }
+}
+
+const companies: CompanyGroup[] = Array.from(groupedMap.entries()).map(
+  ([company, roles]) => ({
+    id: slugify(company),
+    company,
+    logo: roles[0]?.logo,
+    span: computeSpan(roles),
+    roles,
+  })
+);
 ---
 
-<section class="py-25 space-y-10 px-5" id="career">
+<section class="py-20 space-y-10 px-5" id="career">
   <div class="max-w-md mx-auto relative">
-    <h1 class="text-4xl font-medium text-center">Career Journey</h1>
+    <h2 class="text-4xl font-medium text-center">Career Journey</h2>
     <img
       src={svgUnderline.src}
-      alt="underline"
+      alt=""
+      aria-hidden="true"
       width="140"
       class="absolute left-50 -bottom-1"
     />
   </div>
 
-  <div class="max-w-5xl mx-auto">
-    <div class="relative">
-      <!-- Timeline line -->
-      <div class="absolute left-4 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-black"></div>
+  <div class="max-w-5xl mx-auto space-y-6" data-career-timeline>
+    <!-- Horizontal Timeline Rail -->
+    <div class="relative pt-2">
+      <div
+        class="hidden md:block absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 bg-black z-0"
+        aria-hidden="true"
+      ></div>
 
-      <!-- Timeline items -->
-      {items.map((item, index) => (
-        <div class={`relative flex flex-col md:flex-row gap-4 md:gap-8 mb-12 ${index % 2 === 0 ? 'md:flex-row-reverse' : ''}`}>
-          <!-- Year badge -->
-          <div class={`absolute left-0 md:left-1/2 md:-translate-x-1/2 w-8 h-8 bg-[var(--pink)] border-3 border-black rounded-full flex items-center justify-center z-10`}>
-            <div class="w-3 h-3 bg-black rounded-full"></div>
-          </div>
-
-          <!-- Content card -->
-          <div class={`ml-12 md:ml-0 md:w-[calc(50%-1rem)] ${index % 2 === 0 ? 'md:mr-auto md:pr-4' : 'md:ml-auto md:pl-4'}`}>
-            <div class="bg-white border-3 border-black rounded-lg p-6 shadow-[4px_4px_0px_rgba(0,0,0,0.3)] hover:shadow-[6px_6px_0px_rgba(0,0,0,0.3)] transition-shadow">
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <span class="inline-block px-3 py-1 bg-[var(--blue)] text-black text-sm font-bold rounded-full border-2 border-black">
-                  {item.year}
-                </span>
-                {item.logo && (
-                  <img 
-                    src={item.logo} 
-                    alt={`${item.company} logo`} 
-                    class="w-8 h-8 object-contain"
+      <div
+        class="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
+        role="tablist"
+        aria-label="Career companies"
+      >
+        {companies.map((comp, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`career-tab-${comp.id}`}
+            aria-controls={`career-panel-${comp.id}`}
+            aria-selected={idx === 0 ? "true" : "false"}
+            tabindex={idx === 0 ? 0 : -1}
+            data-company-tab={idx}
+            class:list={[
+              "career-node p-3.5 text-left cursor-pointer flex flex-col gap-1.5 border-3 border-black rounded-xl transition-all",
+              idx === 0
+                ? "bg-[var(--yellow)] translate-x-[2px] translate-y-[2px] shadow-[2px_2px_0px_#000]"
+                : "bg-white shadow-[4px_4px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[2.5px_2.5px_0px_#000]",
+            ]}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center justify-center w-9 h-9 bg-[var(--main-bg)] border-2 border-black rounded-lg p-1 shrink-0">
+                {comp.logo && (
+                  <img
+                    src={comp.logo}
+                    alt={`${comp.company} logo`}
+                    class="w-6 h-6 object-contain"
+                    loading="lazy"
                   />
                 )}
+              </span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-[var(--blue)] text-black whitespace-nowrap">
+                {comp.roles.length > 1
+                  ? `${comp.roles.length} roles`
+                  : idx === 0
+                    ? "Current"
+                    : comp.span.split("-")[0].trim()}
+              </span>
+            </div>
+            <div class="font-bold text-sm md:text-base leading-tight text-black">
+              {comp.company}
+            </div>
+            <div class="text-xs font-medium text-gray-700">{comp.span}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Active Company Detail Panels (all rendered in HTML for SEO) -->
+    <div>
+      {companies.map((comp, cIdx) => (
+        <div
+          id={`career-panel-${comp.id}`}
+          role="tabpanel"
+          aria-labelledby={`career-tab-${comp.id}`}
+          data-company-panel={cIdx}
+          hidden={cIdx !== 0}
+          class="bg-white border-3 border-black rounded-xl p-6 md:p-8 shadow-[5px_5px_0px_#000]"
+        >
+          {comp.roles.length > 1 && (
+            <div
+              class="flex flex-wrap items-center gap-2 mb-6 pb-4 border-b-2 border-black/10"
+              role="tablist"
+              aria-label={`${comp.company} roles`}
+            >
+              {comp.roles.map((role, rIdx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rIdx === 0 ? "true" : "false"}
+                  data-role-tab={`${cIdx}-${rIdx}`}
+                  class:list={[
+                    "role-subtab px-3.5 py-1.5 text-xs md:text-sm font-bold rounded-full border-2 border-black cursor-pointer transition-all",
+                    rIdx === 0
+                      ? "bg-[var(--yellow)] shadow-[2px_2px_0px_#000]"
+                      : "bg-[var(--main-bg)] hover:bg-white",
+                  ]}
+                >
+                  {role.year}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {comp.roles.map((role, rIdx) => (
+            <div
+              data-role-panel={`${cIdx}-${rIdx}`}
+              hidden={rIdx !== 0}
+              class="career-panel-fade"
+            >
+              <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+                <div class="flex items-center gap-3.5">
+                  {comp.logo && (
+                    <span class="inline-flex items-center justify-center w-12 h-12 bg-[var(--main-bg)] border-2 border-black rounded-xl p-1.5 shrink-0">
+                      <img
+                        src={comp.logo}
+                        alt={`${comp.company} logo`}
+                        class="w-8 h-8 object-contain"
+                        loading="lazy"
+                      />
+                    </span>
+                  )}
+                  <div>
+                    <h3 class="text-xl md:text-2xl font-bold leading-tight text-black">
+                      {role.title}
+                    </h3>
+                    <p class="text-sm font-semibold text-gray-600 mt-0.5">
+                      {comp.company}
+                    </p>
+                  </div>
+                </div>
+                <span class="inline-block px-3.5 py-1 bg-[var(--blue)] text-black text-xs md:text-sm font-bold rounded-full border-2 border-black">
+                  {role.year}
+                </span>
               </div>
-              <h3 class="text-xl font-bold mb-1">{item.title}</h3>
-              <p class="text-gray-600 font-medium mb-3">{item.company}</p>
-              <p class="text-gray-700 mb-3">{item.description}</p>
-              {item.highlights && item.highlights.length > 0 && (
-                <ul class="space-y-1">
-                  {item.highlights.map((highlight) => (
-                    <li class="flex items-start gap-2 text-sm text-gray-600">
-                      <span class="text-[var(--pink)] mt-1">●</span>
-                      {highlight}
+
+              <p class="text-gray-800 mb-4 leading-relaxed">{role.description}</p>
+
+              {role.highlights && role.highlights.length > 0 && (
+                <ul class="space-y-2">
+                  {role.highlights.map((highlight) => (
+                    <li class="flex items-start gap-2.5 text-sm text-gray-700 leading-relaxed">
+                      <span
+                        class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--pink)] border border-black mt-1.5 shrink-0"
+                        aria-hidden="true"
+                      ></span>
+                      <span>{highlight}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-          </div>
+          ))}
         </div>
       ))}
+    </div>
+
+    <!-- Prev / Next Navigation Footer -->
+    <div class="flex items-center justify-between pt-1">
+      <button
+        type="button"
+        data-career-prev
+        class="px-4 py-2 bg-white text-black text-sm font-bold border-2 border-black rounded-full shadow-[3px_3px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#000] transition-all cursor-pointer"
+      >
+        &larr; Newer
+      </button>
+      <span
+        data-career-counter
+        class="text-xs font-bold uppercase tracking-wider px-3.5 py-1 bg-[var(--blue)] border-2 border-black rounded-full text-black"
+      >
+        1 of {companies.length} Companies
+      </span>
+      <button
+        type="button"
+        data-career-next
+        class="px-4 py-2 bg-[var(--yellow)] text-black text-sm font-bold border-2 border-black rounded-full shadow-[3px_3px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#000] transition-all cursor-pointer"
+      >
+        Older &rarr;
+      </button>
     </div>
   </div>
 </section>
 
+<script>
+  const root = document.querySelector("[data-career-timeline]");
+  if (root) {
+    const companyTabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-company-tab]")
+    );
+    const companyPanels = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-company-panel]")
+    );
+    const counter = root.querySelector<HTMLElement>("[data-career-counter]");
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-career-prev]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-career-next]");
+
+    const activeNodeClasses = [
+      "bg-[var(--yellow)]",
+      "translate-x-[2px]",
+      "translate-y-[2px]",
+      "shadow-[2px_2px_0px_#000]",
+    ];
+    const inactiveNodeClasses = [
+      "bg-white",
+      "shadow-[4px_4px_0px_#000]",
+      "hover:translate-x-[1.5px]",
+      "hover:translate-y-[1.5px]",
+      "hover:shadow-[2.5px_2.5px_0px_#000]",
+    ];
+
+    let activeCompany = 0;
+
+    function selectCompany(idx: number, focusTab = false) {
+      activeCompany = (idx + companyTabs.length) % companyTabs.length;
+
+      companyTabs.forEach((tab, i) => {
+        const isSelected = i === activeCompany;
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        if (isSelected) {
+          tab.classList.remove(...inactiveNodeClasses);
+          tab.classList.add(...activeNodeClasses);
+        } else {
+          tab.classList.remove(...activeNodeClasses);
+          tab.classList.add(...inactiveNodeClasses);
+        }
+      });
+
+      companyPanels.forEach((panel, i) => {
+        panel.hidden = i !== activeCompany;
+      });
+
+      if (counter) {
+        counter.textContent = `${activeCompany + 1} of ${companyTabs.length} Companies`;
+      }
+
+      if (focusTab) {
+        companyTabs[activeCompany]?.focus();
+      }
+    }
+
+    companyTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectCompany(i));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          selectCompany(i + 1, true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          selectCompany(i - 1, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          selectCompany(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          selectCompany(companyTabs.length - 1, true);
+        }
+      });
+    });
+
+    prevBtn?.addEventListener("click", () => selectCompany(activeCompany - 1));
+    nextBtn?.addEventListener("click", () => selectCompany(activeCompany + 1));
+
+    // Role sub-tabs inside multi-role companies (e.g. Microsoft)
+    const roleTabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-role-tab]")
+    );
+    roleTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.roleTab;
+        if (!key) return;
+        const [cIdx] = key.split("-");
+        const siblingTabs = root.querySelectorAll<HTMLButtonElement>(
+          `[data-role-tab^="${cIdx}-"]`
+        );
+        const siblingPanels = root.querySelectorAll<HTMLElement>(
+          `[data-role-panel^="${cIdx}-"]`
+        );
+
+        siblingTabs.forEach((t) => {
+          const selected = t.dataset.roleTab === key;
+          t.setAttribute("aria-selected", String(selected));
+          if (selected) {
+            t.classList.remove("bg-[var(--main-bg)]", "hover:bg-white");
+            t.classList.add("bg-[var(--yellow)]", "shadow-[2px_2px_0px_#000]");
+          } else {
+            t.classList.remove("bg-[var(--yellow)]", "shadow-[2px_2px_0px_#000]");
+            t.classList.add("bg-[var(--main-bg)]", "hover:bg-white");
+          }
+        });
+
+        siblingPanels.forEach((p) => {
+          p.hidden = p.dataset.rolePanel !== key;
+        });
+      });
+    });
+  }
+</script>
+
 <style>
-  /* Ensure timeline line doesn't overflow */
   section {
     overflow: hidden;
+  }
+
+  .career-panel-fade {
+    animation: careerFadeUp 0.2s ease-out;
+  }
+
+  @keyframes careerFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 </style>

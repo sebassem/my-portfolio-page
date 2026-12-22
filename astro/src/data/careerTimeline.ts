@@ -32,7 +32,7 @@ export const careerTimeline: TimelineItem[] = [
       "Core maintainer for Azure Landing Zones (ALZ)",
       "Core maintainer for the ALZ subscription vending Bicep module",
       "Developed multiple Bicep modules for the Azure Verified Modules library",
-      "Co-author if the Azure Advisor cost optimization workbook",
+      "Co-author of the Azure Advisor cost optimization workbook",
       "Author of multiple Cloud Adoption Framework (CAF) guidance",
       "Speaker at multiple events, like Microsoft Ignite and PowerShell Conference Europe."
     ]
@@ -47,7 +47,7 @@ export const careerTimeline: TimelineItem[] = [
       "Led the authoring of the Cloud adoption framework landing zone accelerator for Azure Arc Data Services",
       "Authored a reference architecture on the Azure Architecture center around Disaster recovery for Azure Arc SQL Managed Instance ",
       "Led the development of field content to support customer engagements around security, governance and management of hybrid and multi-cloud solutions",
-      "lead engineer for `ArcBox for DataOps` developing the reference architecture for the Azure Arc-enabled SQL Managed Instance landing zone accelerator",
+      "Lead engineer for ArcBox for DataOps developing the reference architecture for the Azure Arc-enabled SQL Managed Instance landing zone accelerator",
       "Authored a Microsoft Learn Module on Azure Monitor Workbooks",
       "Lead Core maintainer for the Azure Arc Jumpstart project",
     ]
@@ -91,13 +91,13 @@ export const careerTimeline: TimelineItem[] = [
     ]
   },
   {
-    year: "2013 - 2018",
+    year: "2009 - 2013",
     title: "Senior System Administrator",
     company: "Société Générale",
     logo: "/companies/societe-generale.png",
     description: "System administrator for Microsoft solutions",
     highlights: [
-      "Reduced number of help desk requests by developing a bot-like application which empowers the end users to troubleshoot and solve their the most common problems they face day-to-day",
+      "Reduced number of help desk requests by developing a bot-like application which empowers the end users to troubleshoot and solve their most common problems they face day-to-day",
       "Automated the migration of Exchange 2003 to Exchange 2007 using PowerShell and custom developed applications",
       "Developed an internal portal to allow self-service password reset"
     ]
