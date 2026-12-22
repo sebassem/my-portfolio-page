@@ -26,7 +26,7 @@ const renderedPortfolio = await Promise.all(
 
 <section class="py-25 space-y-10 px-5" id="work">
   <div class="max-w-md mx-auto relative">
-    <h1 class="text-4xl font-medium text-center">My Portfolio</h1>
+    <h2 class="text-4xl font-medium text-center">My Portfolio</h2>
     <img
       src={svgUnderline.src}
       alt="arrow"
@@ -35,34 +35,18 @@ const renderedPortfolio = await Promise.all(
     />
   </div>
 
-  <!-- Tabs and Presentation Toggle -->
-  <div class="flex flex-col items-center gap-4">
-    <div class="flex justify-center gap-2 flex-wrap">
-      {
-        tabs.map((tab, index) => (
-          <button
-            data-tab={tab}
-            class={`tab-btn px-6 py-2 rounded-full border-2 border-black font-medium capitalize transition-all duration-200 hover:bg-black hover:text-white ${index === 0 ? "bg-black text-white" : "bg-white text-black"}`}
-          >
-            {tab}
-          </button>
-        ))
-      }
-    </div>
-    
-    <!-- Presentation Mode Toggle -->
-    <button id="presentation-toggle" class="group flex items-center gap-3 px-4 py-2 rounded-full border-2 border-black bg-white hover:bg-gray-50 transition-all" title="Present portfolio items as a slideshow">
-      <span class="text-sm font-medium">Slides view</span>
-      <div class="relative w-11 h-6 bg-gray-200 rounded-full border border-gray-300 transition-colors group-[.active]:bg-[var(--yellow)]">
-        <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full border border-gray-300 shadow-sm transition-transform group-[.active]:translate-x-5 flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-400 group-[.active]:text-black">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-        </div>
-      </div>
-    </button>
+  <!-- Category Tabs -->
+  <div class="flex justify-center gap-2 flex-wrap">
+    {
+      tabs.map((tab, index) => (
+        <button
+          data-tab={tab}
+          class={`tab-btn px-6 py-2 rounded-full border-2 border-black font-medium capitalize transition-all duration-200 hover:bg-black hover:text-white ${index === 0 ? "bg-black text-white" : "bg-white text-black"}`}
+        >
+          {tab}
+        </button>
+      ))
+    }
   </div>
   
   <div
@@ -178,8 +162,8 @@ const renderedPortfolio = await Promise.all(
           <!-- Content will be injected here -->
         </div>
 
-        <!-- Project link -->
-        <div class="pt-4 border-t border-gray-200">
+        <!-- Project link & Prev/Next modal navigation -->
+        <div class="pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4">
           <a
             id="modal-link"
             href="#"
@@ -218,6 +202,35 @@ const renderedPortfolio = await Promise.all(
               <polyline points="7 7 17 7 17 17"></polyline>
             </svg>
           </a>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="modal-prev"
+              type="button"
+              aria-label="Previous project"
+              title="Previous project (←)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-black text-sm font-bold border-2 border-black rounded-full shadow-[3px_3px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#000] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <span aria-hidden="true">&larr;</span>
+              <span>Prev</span>
+            </button>
+            <span
+              id="modal-counter"
+              class="text-xs font-bold px-3 py-1 bg-[var(--blue)] border-2 border-black rounded-full text-black tabular-nums"
+            >
+              1 / 1
+            </span>
+            <button
+              id="modal-next"
+              type="button"
+              aria-label="Next project"
+              title="Next project (→)"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--yellow)] text-black text-sm font-bold border-2 border-black rounded-full shadow-[3px_3px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#000] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <span>Next</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
         </div>
 
         <!-- Ask LLM Section - Commented out for now
@@ -399,104 +412,49 @@ const renderedPortfolio = await Promise.all(
   const modalCategory = document.getElementById("modal-category");
   const modalContent = document.getElementById("modal-content");
   const modalLink = document.getElementById("modal-link") as HTMLAnchorElement;
+  const modalPrev = document.getElementById("modal-prev") as HTMLButtonElement | null;
+  const modalNext = document.getElementById("modal-next") as HTMLButtonElement | null;
+  const modalCounter = document.getElementById("modal-counter");
+  const modalOverlay = document.getElementById("modal-overlay");
+  const modalContentWrapper = document.getElementById("modal-content-wrapper");
 
-  /* LLM elements - Commented out for now
-  const llmPrompt = document.getElementById("llm-prompt") as HTMLInputElement;
-  const llmSubmit = document.getElementById("llm-submit") as HTMLButtonElement;
-  const llmResponse = document.getElementById("llm-response");
-  const llmResponseText = document.getElementById("llm-response-text");
-  const llmError = document.getElementById("llm-error");
-  const llmSpinner = document.getElementById("llm-spinner");
-  const llmBtnText = document.getElementById("llm-btn-text");
+  let modalItems: HTMLElement[] = [];
+  let modalIndex = 0;
 
-  // TODO: Replace with your AI service endpoint
-  const AI_API_ENDPOINT = "https://your-ai-service.com/api/chat";
+  function renderModalAt(index: number) {
+    if (!modalItems.length) return;
+    modalIndex = Math.max(0, Math.min(index, modalItems.length - 1));
+    const item = modalItems[modalIndex];
 
-  async function askAI(prompt: string) {
-    const response = await fetch(AI_API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ prompt }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to get response");
-    }
-
-    // TODO: Adjust based on your API response structure
-    return data.response;
-  }
-
-  llmSubmit?.addEventListener("click", async () => {
-    const prompt = llmPrompt?.value.trim();
-    if (!prompt) return;
-
-    // Show loading state
-    if (llmSpinner) llmSpinner.classList.remove("hidden");
-    if (llmBtnText) llmBtnText.textContent = "Thinking...";
-    if (llmSubmit) llmSubmit.disabled = true;
-    if (llmError) llmError.classList.add("hidden");
-    if (llmResponse) llmResponse.classList.add("hidden");
-
-    try {
-      const response = await askAI(prompt);
-      if (llmResponseText) llmResponseText.textContent = response;
-      if (llmResponse) llmResponse.classList.remove("hidden");
-    } catch (error) {
-      if (llmError) {
-        const errorMsg = error instanceof Error ? error.message : "";
-        if (errorMsg.toLowerCase().includes("failed to fetch") || errorMsg.toLowerCase().includes("network")) {
-          llmError.textContent = "🎮 Sorry, we couldn't afford the GPUs to answer that. Have you seen NVIDIA prices lately? 💸";
-        } else {
-          llmError.textContent = errorMsg || "An error occurred";
-        }
-        llmError.classList.remove("hidden");
-      }
-    } finally {
-      // Reset button state
-      if (llmSpinner) llmSpinner.classList.add("hidden");
-      if (llmBtnText) llmBtnText.textContent = "Ask";
-      if (llmSubmit) llmSubmit.disabled = false;
-    }
-  });
-
-  // Allow Enter key to submit
-  llmPrompt?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      llmSubmit?.click();
-    }
-  });
-  */
-
-  function openModal(item: HTMLElement) {
     const name = item.getAttribute("data-name");
     const slug = item.getAttribute("data-slug");
-    const cover = item.getAttribute("data-cover");
     const categoryAttr = item.getAttribute("data-category");
     const categories: string[] = categoryAttr ? JSON.parse(categoryAttr) : [];
     const link = item.getAttribute("data-link");
-
-    /* Reset AI chat state - Commented out for now
-    if (llmPrompt) llmPrompt.value = "";
-    if (llmResponse) llmResponse.classList.add("hidden");
-    if (llmError) llmError.classList.add("hidden");
-    */
 
     if (modalName) modalName.textContent = name;
     if (modalCategory) modalCategory.textContent = categories.join(", ");
     if (modalLink) modalLink.href = link || "#";
 
-    // Load rich content from hidden container
     if (modalContent && slug) {
       const contentSource = document.getElementById(`content-${slug}`);
       if (contentSource) {
         modalContent.innerHTML = contentSource.innerHTML;
       }
     }
+
+    if (modalCounter) {
+      modalCounter.textContent = `${modalIndex + 1} / ${modalItems.length}`;
+    }
+    if (modalPrev) modalPrev.disabled = modalIndex <= 0;
+    if (modalNext) modalNext.disabled = modalIndex >= modalItems.length - 1;
+    if (modalContentWrapper) modalContentWrapper.scrollTop = 0;
+  }
+
+  function openModal(item: HTMLElement) {
+    modalItems = getFilteredItems();
+    const idx = modalItems.indexOf(item);
+    renderModalAt(idx >= 0 ? idx : 0);
 
     modal?.classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -516,11 +474,14 @@ const renderedPortfolio = await Promise.all(
 
   modalBackdrop?.addEventListener("click", closeModal);
   modalClose?.addEventListener("click", closeModal);
+  modalPrev?.addEventListener("click", () => {
+    if (modalIndex > 0) renderModalAt(modalIndex - 1);
+  });
+  modalNext?.addEventListener("click", () => {
+    if (modalIndex < modalItems.length - 1) renderModalAt(modalIndex + 1);
+  });
 
   // Close modal when clicking outside the modal content
-  const modalOverlay = document.getElementById("modal-overlay");
-  const modalContentWrapper = document.getElementById("modal-content-wrapper");
-  
   modalOverlay?.addEventListener("click", (e) => {
     // Only close if clicking directly on the overlay, not on modal content
     if (e.target === modalOverlay) {
@@ -529,6 +490,15 @@ const renderedPortfolio = await Promise.all(
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (modal?.classList.contains("hidden")) return;
+    if (e.key === "Escape") {
+      closeModal();
+    } else if (e.key === "ArrowLeft" && modalIndex > 0) {
+      e.preventDefault();
+      renderModalAt(modalIndex - 1);
+    } else if (e.key === "ArrowRight" && modalIndex < modalItems.length - 1) {
+      e.preventDefault();
+      renderModalAt(modalIndex + 1);
+    }
   });
 </script>
