@@ -24,13 +24,19 @@ const { items } = Astro.props;
 
 import svgUnderline from "../assets/underline.svg";
 
-function computeSpan(roles: TimelineItem[]): string {
-  if (roles.length === 1) return roles[0].year;
+function extractYearToken(part: string): string {
+  const trimmed = part.trim();
+  if (/present/i.test(trimmed)) return "Present";
+  const match = trimmed.match(/\b(19|20)\d{2}\b/);
+  return match ? match[0] : trimmed;
+}
+
+function computeYearRange(roles: TimelineItem[]): string {
   const newestParts = roles[0].year.split("-").map((s) => s.trim());
   const oldestParts = roles[roles.length - 1].year.split("-").map((s) => s.trim());
-  const start = oldestParts[0] || roles[roles.length - 1].year;
-  const end = newestParts[newestParts.length - 1] || roles[0].year;
-  return `${start} - ${end}`;
+  const start = extractYearToken(oldestParts[0] || roles[roles.length - 1].year);
+  const end = extractYearToken(newestParts[newestParts.length - 1] || roles[0].year);
+  return start === end ? start : `${start} - ${end}`;
 }
 
 function slugify(value: string): string {
@@ -57,7 +63,7 @@ const companies: CompanyGroup[] = Array.from(groupedMap.entries()).map(
     id: slugify(company),
     company,
     logo: roles[0]?.logo,
-    span: computeSpan(roles),
+    span: computeYearRange(roles),
     roles,
   })
 );
@@ -116,17 +122,17 @@ const companies: CompanyGroup[] = Array.from(groupedMap.entries()).map(
                 )}
               </span>
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border-2 border-black bg-[var(--blue)] text-black whitespace-nowrap">
-                {comp.roles.length > 1
-                  ? `${comp.roles.length} roles`
-                  : idx === 0
-                    ? "Current"
-                    : comp.span.split("-")[0].trim()}
+                {comp.span}
               </span>
             </div>
             <div class="font-bold text-sm md:text-base leading-tight text-black">
               {comp.company}
             </div>
-            <div class="text-xs font-medium text-gray-700">{comp.span}</div>
+            <div class="text-xs font-medium text-gray-700 truncate">
+              {comp.roles.length > 1
+                ? `${comp.roles.length} roles`
+                : comp.roles[0].title.split(" - ")[0]}
+            </div>
           </button>
         ))}
       </div>
