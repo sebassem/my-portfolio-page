@@ -24,14 +24,15 @@ const renderedPortfolio = await Promise.all(
 );
 ---
 
-<section class="py-25 space-y-10 px-5" id="work">
+<section class="py-25 space-y-10 px-5" id="work" data-observe-section>
   <div class="max-w-md mx-auto relative">
     <h2 class="text-4xl font-medium text-center">My Portfolio</h2>
     <img
       src={svgUnderline.src}
-      alt="arrow"
+      alt=""
+      aria-hidden="true"
       width="140"
-      class="absolute left-50 -bottom-1"
+      class="neo-underline-draw absolute left-50 -bottom-1"
     />
   </div>
 
@@ -63,7 +64,7 @@ const renderedPortfolio = await Promise.all(
           data-slug={entry.id}
           data-cover={entry.data.cover}
           data-link={entry.data.link}
-          class="portfolio-item w-full md:w-[calc(33.333%-16px)] flex flex-col bg-white p-5 group relative transition-all duration-200 hover:shadow-[4px_4px_0px_rgba(0,0,0,0.3)]"
+          class="portfolio-item neo-tactile w-full md:w-[calc(33.333%-16px)] flex flex-col bg-white p-5 group relative"
         >
           <div class="w-full h-[220px] overflow-hidden border-2">
             <img src={entry.data.cover} alt="" class="w-full h-full object-cover" />
@@ -333,12 +334,16 @@ const renderedPortfolio = await Promise.all(
       item.style.display = "none";
     });
 
-    // Show only items for current page
+    // Show only items for current page with crisp staggered pop
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIndex = startIndex + ITEMS_PER_PAGE;
     
-    filteredItems.slice(startIndex, endIndex).forEach((item) => {
+    filteredItems.slice(startIndex, endIndex).forEach((item, idx) => {
       item.style.display = "flex";
+      item.classList.remove("neo-card-pop");
+      void item.offsetWidth;
+      item.style.animationDelay = `${idx * 45}ms`;
+      item.classList.add("neo-card-pop");
     });
 
     // Update page numbers
