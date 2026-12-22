@@ -11,14 +11,14 @@
 classification_prompt: |
   Classify if this input is asking ABOUT Seif or his professional work.
   
-  Seif is a Cloud Solution Architect specializing in:
-  - Microsoft Azure, AWS, GCP, cloud architecture, cloud migration
-  - Kubernetes, containers, Docker, DevOps, CI/CD, GitOps
+  Seif is a Cloud & AI Enterprise Architect specializing in:
+  - Google Cloud (GCP), Microsoft Azure, AWS, cloud architecture, cloud migration
+  - Gemini Platform, Gemini Enterprise, AI Agents, MCP (Model Context Protocol), Skills over MCP, RAG, LLMs, Microsoft Foundry, Azure OpenAI
+  - Cloud Run, Firestore, Kubernetes (GKE, AKS), containers, Docker, DevOps, CI/CD, GitOps
   - Infrastructure as Code (Terraform, Bicep, ARM, Pulumi)
-  - Azure Arc, hybrid cloud, multi-cloud, landing zones
-  - AI/ML on Azure, Azure OpenAI, LLMs, RAG
-  - Security, governance, compliance
-  - Platform engineering, SRE, observability
+  - Azure Arc, hybrid cloud, multi-cloud, landing zones (ALZ, AVM)
+  - Security, governance, compliance, Workload Identity Federation
+  - Platform engineering, SRE, observability, open-source tooling (agent-artifacts, blog.seifbassem.com)
 
   Reply TRUE ONLY if the input:
   - Asks about Seif's experience, skills, background, or projects
