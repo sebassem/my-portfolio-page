@@ -313,10 +313,14 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Verify live Cloud Run portfolio-web and portfolio-api
+        env:
+          GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
         run: |
           WEB_URL=$(gcloud run services describe portfolio-web --region "${{ env.GCP_REGION }}" --format='value(status.url)')
           API_URL=$(gcloud run services describe portfolio-api --region "${{ env.GCP_REGION }}" --format='value(status.url)')
-          API_TOKEN=$(gcloud auth print-identity-token --audiences="$API_URL")
+          API_TOKEN=$(gcloud auth print-identity-token \
+            --impersonate-service-account="${GCP_SERVICE_ACCOUNT}" \
+            --audiences="$API_URL")
 
           check_url() {
             local url="$1"
