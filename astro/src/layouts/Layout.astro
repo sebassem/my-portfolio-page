@@ -99,7 +99,39 @@ const schemas = [
 		</script>
 	</head>
 	<body>
+		<div id="scroll-progress-wrap" aria-hidden="true">
+			<div id="scroll-progress-bar"></div>
+		</div>
 		<slot />
+		<script>
+			const progressBar = document.getElementById('scroll-progress-bar');
+			function updateScrollProgress() {
+				if (!progressBar) return;
+				const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+				const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+				progressBar.style.width = `${pct.toFixed(1)}%`;
+			}
+			window.addEventListener('scroll', updateScrollProgress, { passive: true });
+			updateScrollProgress();
+
+			const sections = document.querySelectorAll('[data-observe-section]');
+			if ('IntersectionObserver' in window && sections.length > 0) {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								entry.target.classList.add('in-view');
+								observer.unobserve(entry.target);
+							}
+						});
+					},
+					{ threshold: 0.12 }
+				);
+				sections.forEach((sec) => observer.observe(sec));
+			} else {
+				sections.forEach((sec) => sec.classList.add('in-view'));
+			}
+		</script>
 	</body>
 </html>
 

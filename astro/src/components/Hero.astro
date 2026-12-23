@@ -36,7 +36,7 @@ import { author, buy } from "../sample";
           <span>I architect <br /> Cloud & AI</span>
           <span class="relative">
             <span
-              class="absolute bg-[var(--yellow)] w-full h-[50%] left-0 bottom-0 z-1"
+              class="neo-marker-stroke absolute bg-[var(--yellow)] w-full h-[50%] left-0 bottom-0 z-1"
             ></span>
             <span class="relative z-5">solutions</span>
           </span>
@@ -56,7 +56,7 @@ import { author, buy } from "../sample";
           </a>
         </div>
       </div>
-      <div class="relative mt-40 md:mt-0">
+      <div class="relative mt-40 md:mt-0" id="hero-portrait-stage">
         <div class="flex absolute -top-20 left-0 z-10">
           <!-- name with smile icon -->
           <div class="flex transform -rotate-30 translate-y-3">
@@ -92,19 +92,25 @@ import { author, buy } from "../sample";
             src={svgRedStar.src}
             width="80"
             alt="red-star"
-            class="absolute bottom-1 right-1 z-10"
+            data-sticker-depth="10"
+            style="--sticker-delay: 0.35s"
+            class="neo-sticker absolute bottom-1 right-1 z-10 pointer-events-none"
           />
           <img
             src={svgIdea.src}
             width="60"
             alt="idea"
-            class="absolute top-16 -left-3 z-10"
+            data-sticker-depth="-9"
+            style="--sticker-delay: 0.5s"
+            class="neo-sticker absolute top-16 -left-3 z-10 pointer-events-none"
           />
           <img
             src={svgString.src}
             width="50"
             alt="string"
-            class="absolute -top-6 -right-2 z-10"
+            data-sticker-depth="8"
+            style="--sticker-delay: 0.65s"
+            class="neo-sticker absolute -top-6 -right-2 z-10 pointer-events-none"
           />
 
           <div id="me" class="w-full h-[310px] border-2 overflow-hidden">
@@ -124,6 +130,30 @@ import { author, buy } from "../sample";
     </div>
   </div>
 </section>
+
+<script>
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+  const stage = document.getElementById("hero-portrait-stage");
+
+  if (stage && isFinePointer && !prefersReduced) {
+    const stickers = Array.from(stage.querySelectorAll<HTMLElement>("[data-sticker-depth]"));
+    stage.addEventListener("pointermove", (e) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      stickers.forEach((el) => {
+        const depth = Number(el.dataset.stickerDepth || 8);
+        el.style.transform = `translate3d(${(nx * depth).toFixed(1)}px, ${(ny * depth).toFixed(1)}px, 0)`;
+      });
+    });
+    stage.addEventListener("pointerleave", () => {
+      stickers.forEach((el) => {
+        el.style.transform = "translate3d(0, 0, 0)";
+      });
+    });
+  }
+</script>
 
 <style>
   /* Avatar styling now handled by Image component */

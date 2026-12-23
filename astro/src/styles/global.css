@@ -23,3 +23,183 @@
     max-height: 60vh;
   }
 }
+
+/* ==========================================================================
+   Neo-Brutalist Motion System (lightweight CSS + IntersectionObserver)
+   ========================================================================== */
+
+/* Top signature yellow scroll progress strip */
+#scroll-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(17, 17, 17, 0.08);
+  border-bottom: 1.5px solid #111111;
+  z-index: 60;
+  pointer-events: none;
+}
+
+#scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--yellow);
+  transition: width 0.06s linear;
+}
+
+/* Hero highlighter marker-stroke sweep */
+.neo-marker-stroke {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: neoMarkerSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+@keyframes neoMarkerSweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Hero decorative sticker spring pop-in + pointer parallax smoothing */
+.neo-sticker {
+  opacity: 0;
+  transform: scale(0.45) rotate(-12deg);
+  transition: transform 0.14s ease-out;
+  animation: neoStickerPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--sticker-delay, 0.25s) forwards;
+}
+
+@keyframes neoStickerPop {
+  from {
+    opacity: 0;
+    transform: scale(0.45) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Hand-drawn underline.svg left-to-right draw-in */
+.neo-underline-draw {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.in-view .neo-underline-draw {
+  clip-path: inset(0 0% 0 0);
+}
+
+/* Staggered scroll reveal */
+.neo-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--stagger, 0ms);
+}
+
+.in-view .neo-reveal,
+.neo-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth filter pop when switching portfolio categories */
+.neo-card-pop {
+  animation: neoCardPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes neoCardPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tactile Neo-brutalist hover lift + press-down */
+.neo-tactile {
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.neo-tactile:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 7px 7px 0px #000000;
+}
+
+.neo-tactile:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+/* AI Assistant typing indicator dots */
+.neo-typing-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: neoBounceDot 0.9s infinite ease-in-out;
+}
+
+.neo-typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.neo-typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes neoBounceDot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neo-marker-stroke {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .neo-sticker {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .neo-underline-draw {
+    clip-path: none;
+    transition: none;
+  }
+  .neo-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .neo-card-pop {
+    animation: none;
+  }
+  .neo-tactile:hover,
+  .neo-tactile:active {
+    transform: none;
+  }
+  .neo-typing-dot {
+    animation: none;
+  }
+}
