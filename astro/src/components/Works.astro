@@ -11,9 +11,14 @@ type PortfolioEntry = CollectionEntry<"portfolio">;
 const portfolioEntries: PortfolioEntry[] = await getCollection("portfolio", ({ data }) => !data.hidden);
 const portfolio = portfolioEntries.sort((a, b) => (a.data.order || 99) - (b.data.order || 99));
 
-// Get unique categories for tabs (flatten arrays and dedupe)
-const categories = [...new Set(portfolio.flatMap((p) => p.data.category))];
-const tabs = ["all", ...categories];
+// Order category tabs intentionally so "AI Lab" sits right after "All"
+const preferredOrder = ["AI Lab", "AI", "Architecture", "Community", "Public speaking"];
+const foundCategories = new Set(portfolio.flatMap((p) => p.data.category));
+const orderedCategories = [
+  ...preferredOrder.filter((cat) => foundCategories.has(cat)),
+  ...[...foundCategories].filter((cat) => !preferredOrder.includes(cat)),
+];
+const tabs = ["all", ...orderedCategories];
 
 // Render all portfolio content
 const renderedPortfolio = await Promise.all(
@@ -37,17 +42,42 @@ const renderedPortfolio = await Promise.all(
   </div>
 
   <!-- Category Tabs -->
-  <div class="flex justify-center gap-2 flex-wrap">
-    {
-      tabs.map((tab, index) => (
-        <button
-          data-tab={tab}
-          class={`tab-btn px-6 py-2 rounded-full border-2 border-black font-medium capitalize transition-all duration-200 hover:bg-black hover:text-white ${index === 0 ? "bg-black text-white" : "bg-white text-black"}`}
-        >
-          {tab}
-        </button>
-      ))
-    }
+  <div class="flex flex-col items-center gap-4">
+    <div class="flex justify-center gap-2 flex-wrap">
+      {
+        tabs.map((tab, index) => {
+          const isAiLab = tab === "AI Lab";
+          const label = tab === "all" ? "All" : tab;
+          return (
+            <button
+              data-tab={tab}
+              data-is-ai-lab={isAiLab ? "true" : "false"}
+              class:list={[
+                "tab-btn px-6 py-2 rounded-full border-2 border-black font-medium transition-all duration-200 cursor-pointer inline-flex items-center gap-1.5",
+                index === 0
+                  ? "bg-black text-white"
+                  : isAiLab
+                    ? "bg-[var(--yellow)] text-black font-bold shadow-[3px_3px_0px_#000] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#000]"
+                    : "bg-white text-black hover:bg-black hover:text-white",
+              ]}
+            >
+              {isAiLab && (
+                <span aria-hidden="true" class="text-sm leading-none">✦</span>
+              )}
+              <span>{label}</span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- Contextual intro shown when the AI Lab tab is selected -->
+    <p
+      id="ai-lab-banner"
+      class="hidden max-w-2xl text-center text-sm font-medium bg-[var(--yellow)]/35 border-2 border-black rounded-xl px-5 py-2.5 shadow-[3px_3px_0px_#000]"
+    >
+      Personal AI builds, open-source tools, games, family apps, and reflections created outside of enterprise client work.
+    </p>
   </div>
   
   <div
@@ -55,30 +85,38 @@ const renderedPortfolio = await Promise.all(
     id="portfolio-grid"
   >
     {
-      portfolio.map((entry, index) => (
-        <a
-          href="#"
-          data-category={JSON.stringify(entry.data.category)}
-          data-index={index}
-          data-name={entry.data.name}
-          data-slug={entry.id}
-          data-cover={entry.data.cover}
-          data-link={entry.data.link}
-          class="portfolio-item neo-tactile w-full md:w-[calc(33.333%-16px)] flex flex-col bg-white p-5 group relative"
-        >
-          <div class="w-full h-[220px] overflow-hidden border-2">
-            <img src={entry.data.cover} alt="" class="w-full h-full object-cover" />
-          </div>
-          <div class="space-y-1 pt-4">
-            <div class="flex pr-2">
-              <h2 class="text-xl font-medium flex-1">{entry.data.name}</h2>
-              <img src={arrowCard.src} alt="arrow" width="25" />
+      portfolio.map((entry, index) => {
+        const isPersonalLab = entry.data.category.includes("AI Lab");
+        return (
+          <a
+            href="#"
+            data-category={JSON.stringify(entry.data.category)}
+            data-index={index}
+            data-name={entry.data.name}
+            data-slug={entry.id}
+            data-cover={entry.data.cover}
+            data-link={entry.data.link}
+            class="portfolio-item neo-tactile w-full md:w-[calc(33.333%-16px)] flex flex-col bg-white p-5 group relative"
+          >
+            <div class="w-full h-[220px] overflow-hidden border-2 relative">
+              <img src={entry.data.cover} alt="" class="w-full h-full object-cover" />
+              {isPersonalLab && (
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 text-[11px] font-bold bg-[var(--yellow)] text-black border-2 border-black rounded-full shadow-[2px_2px_0px_#000]">
+                  ✦ AI Lab
+                </span>
+              )}
             </div>
-            <p class="mr-20 text-gray-600 text-sm">{entry.data.category.join(", ")}</p>
-          </div>
-          <Bars />
-        </a>
-      ))
+            <div class="space-y-1 pt-4">
+              <div class="flex pr-2">
+                <h2 class="text-xl font-medium flex-1">{entry.data.name}</h2>
+                <img src={arrowCard.src} alt="arrow" width="25" />
+              </div>
+              <p class="mr-20 text-gray-600 text-sm">{entry.data.category.join(", ")}</p>
+            </div>
+            <Bars />
+          </a>
+        );
+      })
     }
   </div>
 
@@ -372,6 +410,8 @@ const renderedPortfolio = await Promise.all(
     }
   }
 
+  const aiLabBanner = document.getElementById("ai-lab-banner");
+
   // Tab click handler
   tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -379,13 +419,22 @@ const renderedPortfolio = await Promise.all(
       currentTab = selectedTab || "all";
       currentPage = 1; // Reset to first page when changing tabs
 
-      // Update active tab styling
+      // Update active tab styling while preserving AI Lab's yellow accent when inactive
       tabButtons.forEach((btn) => {
-        btn.classList.remove("bg-black", "text-white");
-        btn.classList.add("bg-white", "text-black");
+        const isLabBtn = btn.getAttribute("data-is-ai-lab") === "true";
+        btn.classList.remove("bg-black", "text-white", "bg-white", "bg-[var(--yellow)]", "text-black");
+        if (btn === button) {
+          btn.classList.add("bg-black", "text-white");
+        } else if (isLabBtn) {
+          btn.classList.add("bg-[var(--yellow)]", "text-black");
+        } else {
+          btn.classList.add("bg-white", "text-black");
+        }
       });
-      button.classList.remove("bg-white", "text-black");
-      button.classList.add("bg-black", "text-white");
+
+      if (aiLabBanner) {
+        aiLabBanner.classList.toggle("hidden", currentTab !== "AI Lab");
+      }
 
       updatePagination();
     });
