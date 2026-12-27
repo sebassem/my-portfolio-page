@@ -102,7 +102,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build API Docker image (validation only)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: app/
           file: app/Dockerfile
@@ -154,7 +154,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build Astro Docker image (validation only)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: astro/
           file: astro/Dockerfile
@@ -195,7 +195,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build and push API image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: app/
           file: app/Dockerfile
@@ -241,7 +241,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build and push Astro image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: astro/
           file: astro/Dockerfile
