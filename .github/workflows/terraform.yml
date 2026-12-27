@@ -36,7 +36,7 @@ jobs:
         working-directory: infra/terraform
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Validate required repository variables
         run: |

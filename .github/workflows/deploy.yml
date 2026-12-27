@@ -51,7 +51,7 @@ jobs:
       portfolio: ${{ steps.filter.outputs.portfolio }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check modified paths
         uses: dorny/paths-filter@v3
@@ -75,7 +75,7 @@ jobs:
     if: github.event_name == 'pull_request' && needs.changes.outputs.api == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify strictly pinned dependencies
         run: |
@@ -116,7 +116,7 @@ jobs:
     if: github.event_name == 'pull_request' && needs.changes.outputs.web == 'true'
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v6
@@ -170,7 +170,7 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.api == 'true')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify strictly pinned dependencies
         run: |
@@ -223,7 +223,7 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.web == 'true')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Authenticate to Google Cloud (WIF OIDC)
         uses: google-github-actions/auth@v2
@@ -269,7 +269,7 @@ jobs:
       (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.portfolio == 'true')
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Authenticate to Google Cloud (WIF OIDC)
         uses: google-github-actions/auth@v2
