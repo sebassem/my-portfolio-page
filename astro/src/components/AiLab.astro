@@ -1,0 +1,363 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import svgUnderline from "../assets/underline.svg";
+
+type PortfolioEntry = CollectionEntry<"portfolio">;
+
+const labEntries: PortfolioEntry[] = (
+  await getCollection(
+    "portfolio",
+    ({ data }) => !data.hidden && data.category.includes("AI Lab")
+  )
+).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+
+const renderedLab = await Promise.all(
+  labEntries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+
+const leadItem = renderedLab[0];
+const secondaryItems = renderedLab.slice(1);
+const projectCountLabel = `${labEntries.length} LIVE ${labEntries.length === 1 ? "PROJECT" : "PROJECTS"}`;
+---
+
+{
+  labEntries.length > 0 && (
+    <section class="py-16 px-5" id="ai-lab" data-observe-section>
+      <div class="max-w-6xl mx-auto ai-lab-workbench border-3 border-black rounded-2xl p-6 sm:p-10 md:p-12 shadow-[8px_8px_0px_#000]">
+        <!-- Band Header -->
+        <div class="flex flex-wrap items-end justify-between gap-6 mb-9">
+          <div class="space-y-2.5">
+            <span class="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider uppercase bg-black text-[var(--yellow)] px-3 py-1.5 rounded-md">
+              <span aria-hidden="true">✦</span>
+              <span>Builder's Workbench</span>
+            </span>
+
+            <div class="relative inline-block">
+              <h2 class="text-4xl font-bold tracking-tight">AI Lab</h2>
+              <img
+                src={svgUnderline.src}
+                alt=""
+                aria-hidden="true"
+                width="110"
+                class="neo-underline-draw absolute left-0 -bottom-1.5"
+              />
+            </div>
+
+            <p class="text-sm sm:text-base text-gray-800 max-w-xl pt-1">
+              Personal AI projects, open-source tools, and reflections created outside of enterprise client work.
+            </p>
+          </div>
+
+          <span class="font-mono text-xs font-bold bg-white text-black border-2 border-black rounded-full px-4 py-1.5 shadow-[3px_3px_0px_#000] whitespace-nowrap">
+            {projectCountLabel}
+          </span>
+        </div>
+
+        <!-- Bento Showcase Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 items-stretch">
+          {leadItem && (
+            <article class="neo-tactile bg-white border-3 border-black rounded-2xl overflow-hidden shadow-[6px_6px_0px_#000] flex flex-col">
+              <div class="relative h-[240px] sm:h-[270px] border-b-3 border-black overflow-hidden bg-[#0c1a21]">
+                <img
+                  src={leadItem.entry.data.cover}
+                  alt={leadItem.entry.data.name}
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {leadItem.entry.data.labBadge && (
+                  <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-2 font-mono text-[11px] font-bold px-3 py-1 rounded-full border-2 border-black bg-[#86EFAC] text-black shadow-[2px_2px_0px_#000]">
+                    {leadItem.entry.data.labLive && (
+                      <span class="w-2 h-2 rounded-full bg-green-700 animate-pulse" aria-hidden="true" />
+                    )}
+                    <span>{leadItem.entry.data.labBadge}</span>
+                  </span>
+                )}
+              </div>
+
+              <div class="p-6 flex flex-col flex-1 justify-between gap-5">
+                <div class="space-y-2.5">
+                  {leadItem.entry.data.labType && (
+                    <span class="block font-mono text-[11px] font-bold uppercase tracking-wider text-gray-600">
+                      {leadItem.entry.data.labType}
+                    </span>
+                  )}
+                  <h3 class="text-2xl font-bold leading-snug text-black">
+                    {leadItem.entry.data.name}
+                  </h3>
+                  {leadItem.entry.data.labSummary && (
+                    <p class="text-sm sm:text-[15px] text-gray-700 leading-relaxed">
+                      {leadItem.entry.data.labSummary}
+                    </p>
+                  )}
+
+                  {leadItem.entry.data.labTags && leadItem.entry.data.labTags.length > 0 && (
+                    <div class="flex flex-wrap gap-2 pt-1.5">
+                      {leadItem.entry.data.labTags.map((tag) => (
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 border-2 border-black rounded-md bg-[var(--main-bg)] text-black">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={leadItem.entry.data.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--yellow)] text-black font-bold text-sm border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] transition-all"
+                  >
+                    <span>{leadItem.entry.data.labCta || "Open Project"}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </a>
+                  <button
+                    type="button"
+                    data-lab-open={leadItem.entry.id}
+                    class="ai-lab-story-btn inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-black font-bold text-sm border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] transition-all cursor-pointer"
+                  >
+                    Read Story
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {secondaryItems.length > 0 && (
+            <div class="flex flex-col gap-6">
+              {secondaryItems.map(({ entry }) => (
+                <article class="neo-tactile bg-white border-3 border-black rounded-2xl p-6 shadow-[6px_6px_0px_#000] flex flex-col flex-1 justify-between gap-5">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      {entry.data.labType && (
+                        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-gray-600">
+                          {entry.data.labType}
+                        </span>
+                      )}
+                      {entry.data.labBadge && (
+                        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-3 py-0.5 rounded-full border-2 border-black bg-[var(--blue)] text-black">
+                          {entry.data.labLive && (
+                            <span class="w-2 h-2 rounded-full bg-green-700 animate-pulse" aria-hidden="true" />
+                          )}
+                          <span>{entry.data.labBadge}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 class="text-2xl font-bold leading-snug text-black">
+                      {entry.data.name}
+                    </h3>
+
+                    {entry.data.labSummary && (
+                      <p class="text-sm sm:text-[15px] text-gray-700 leading-relaxed">
+                        {entry.data.labSummary}
+                      </p>
+                    )}
+
+                    {entry.data.labCommand && (
+                      <div class="flex items-center justify-between gap-3 bg-[#141619] text-[#F7EEDB] border-2 border-black rounded-xl px-3.5 py-2.5 font-mono text-xs">
+                        <code class="truncate">{entry.data.labCommand}</code>
+                        <button
+                          type="button"
+                          data-copy-cmd={entry.data.labCommand}
+                          class="ai-lab-copy-btn shrink-0 bg-[var(--yellow)] text-black border-2 border-black rounded-md px-2.5 py-1 font-mono text-[11px] font-bold cursor-pointer hover:brightness-95 transition-all"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    )}
+
+                    {entry.data.labTags && entry.data.labTags.length > 0 && (
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        {entry.data.labTags.map((tag) => (
+                          <span class="font-mono text-xs font-semibold px-2.5 py-1 border-2 border-black rounded-md bg-[var(--main-bg)] text-black">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                      href={entry.data.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white font-bold text-sm border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] transition-all"
+                    >
+                      <span>{entry.data.labCta || "Open Project"}</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <button
+                      type="button"
+                      data-lab-open={entry.id}
+                      class="ai-lab-story-btn inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-black font-bold text-sm border-2 border-black rounded-xl shadow-[3px_3px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[5px_5px_0px_#000] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#000] transition-all cursor-pointer"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <!-- Hidden pre-rendered markdown stories for the AI Lab modal -->
+      <div class="hidden" id="ai-lab-stories-data">
+        {renderedLab.map(({ entry, Content }) => (
+          <div
+            data-lab-story={entry.id}
+            data-lab-title={entry.data.name}
+            data-lab-cover={entry.data.cover}
+            data-lab-link={entry.data.link}
+            data-lab-cta={entry.data.labCta || "Open Project"}
+            data-lab-type={entry.data.labType || "AI Lab"}
+          >
+            <Content />
+          </div>
+        ))}
+      </div>
+
+      <!-- AI Lab Story Modal -->
+      <div
+        id="ai-lab-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ai-lab-modal-title"
+      >
+        <div
+          id="ai-lab-modal-backdrop"
+          class="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        />
+        <div class="relative bg-white border-4 border-black shadow-[8px_8px_0px_#000] max-w-3xl w-full max-h-[90vh] overflow-y-auto z-10 rounded-xl">
+          <div class="relative">
+            <img
+              id="ai-lab-modal-cover"
+              src=""
+              alt=""
+              class="w-full h-[240px] sm:h-[280px] object-cover border-b-3 border-black bg-[#0c1a21]"
+            />
+            <button
+              id="ai-lab-modal-close"
+              type="button"
+              aria-label="Close modal"
+              class="absolute top-4 right-4 w-10 h-10 bg-white border-2 border-black rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-colors cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-4">
+            <span
+              id="ai-lab-modal-badge"
+              class="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase px-3 py-1 bg-[var(--yellow)] text-black border-2 border-black rounded-full"
+            />
+            <h3 id="ai-lab-modal-title" class="text-2xl sm:text-3xl font-bold text-black" />
+            <div id="ai-lab-modal-body" class="prose prose-gray max-w-none pt-4 border-t border-gray-200" />
+            <div class="pt-4 border-t border-gray-200">
+              <a
+                id="ai-lab-modal-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-6 py-3 bg-[var(--yellow)] text-black font-bold text-base border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[6px_6px_0px_#000] transition-all"
+              >
+                <span id="ai-lab-modal-cta-text">Open Project</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .ai-lab-workbench {
+    background-color: #FFF9D6;
+    background-image: radial-gradient(#000 1.1px, transparent 1.1px);
+    background-size: 22px 22px;
+  }
+
+  #ai-lab-modal-body :global(h1) {
+    display: none;
+  }
+</style>
+
+<script>
+  const labModal = document.getElementById("ai-lab-modal");
+  const labBackdrop = document.getElementById("ai-lab-modal-backdrop");
+  const labClose = document.getElementById("ai-lab-modal-close");
+  const labCover = document.getElementById("ai-lab-modal-cover") as HTMLImageElement | null;
+  const labBadge = document.getElementById("ai-lab-modal-badge");
+  const labTitle = document.getElementById("ai-lab-modal-title");
+  const labBody = document.getElementById("ai-lab-modal-body");
+  const labLink = document.getElementById("ai-lab-modal-link") as HTMLAnchorElement | null;
+  const labCtaText = document.getElementById("ai-lab-modal-cta-text");
+
+  function openLabModal(id: string) {
+    const source = document.querySelector<HTMLElement>(`#ai-lab-stories-data [data-lab-story="${CSS.escape(id)}"]`);
+    if (!source || !labModal) return;
+
+    if (labCover) {
+      labCover.src = source.dataset.labCover || "";
+      labCover.alt = source.dataset.labTitle || "";
+    }
+    if (labBadge) labBadge.textContent = `✦ AI Lab · ${source.dataset.labType || "Project"}`;
+    if (labTitle) labTitle.textContent = source.dataset.labTitle || "";
+    if (labBody) labBody.innerHTML = source.innerHTML;
+    if (labLink) labLink.href = source.dataset.labLink || "#";
+    if (labCtaText) labCtaText.textContent = source.dataset.labCta || "Open Project";
+
+    labModal.classList.remove("hidden");
+    labModal.classList.add("flex");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLabModal() {
+    if (!labModal) return;
+    labModal.classList.add("hidden");
+    labModal.classList.remove("flex");
+    document.body.style.overflow = "";
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".ai-lab-story-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.labOpen;
+      if (id) openLabModal(id);
+    });
+  });
+
+  labClose?.addEventListener("click", closeLabModal);
+  labBackdrop?.addEventListener("click", closeLabModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && labModal && !labModal.classList.contains("hidden")) {
+      closeLabModal();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".ai-lab-copy-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const cmd = btn.dataset.copyCmd || "";
+      try {
+        await navigator.clipboard.writeText(cmd);
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
+      const original = btn.textContent || "Copy";
+      btn.textContent = "Copied!";
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1500);
+    });
+  });
+</script>
