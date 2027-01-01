@@ -7,7 +7,7 @@ type PortfolioEntry = CollectionEntry<"portfolio">;
 const labEntries: PortfolioEntry[] = (
   await getCollection(
     "portfolio",
-    ({ data }) => !data.hidden && data.category.includes("AI Lab")
+    ({ data }) => !data.hidden && data.category.includes("The Garage")
   )
 ).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 
@@ -25,7 +25,7 @@ const projectCountLabel = `${labEntries.length} LIVE ${labEntries.length === 1 ?
 
 {
   labEntries.length > 0 && (
-    <section class="py-16 px-5" id="ai-lab" data-observe-section>
+    <section class="py-16 px-5" id="garage" data-observe-section>
       <div class="max-w-6xl mx-auto ai-lab-workbench border-3 border-black rounded-2xl p-6 sm:p-10 md:p-12 shadow-[8px_8px_0px_#000]">
         <!-- Band Header -->
         <div class="flex flex-wrap items-end justify-between gap-6 mb-9">
@@ -36,18 +36,18 @@ const projectCountLabel = `${labEntries.length} LIVE ${labEntries.length === 1 ?
             </span>
 
             <div class="relative inline-block">
-              <h2 class="text-4xl font-bold tracking-tight">AI Lab</h2>
+              <h2 class="text-4xl font-bold tracking-tight">The Garage</h2>
               <img
                 src={svgUnderline.src}
                 alt=""
                 aria-hidden="true"
-                width="110"
+                width="160"
                 class="neo-underline-draw absolute left-0 -bottom-1.5"
               />
             </div>
 
             <p class="text-sm sm:text-base text-gray-800 max-w-xl pt-1">
-              Personal AI projects, open-source tools, and reflections created outside of enterprise client work.
+              Personal projects, open-source tools, and ideas built outside of enterprise client work.
             </p>
           </div>
 
@@ -312,7 +312,7 @@ const projectCountLabel = `${labEntries.length} LIVE ${labEntries.length === 1 ?
       labCover.src = source.dataset.labCover || "";
       labCover.alt = source.dataset.labTitle || "";
     }
-    if (labBadge) labBadge.textContent = `✦ AI Lab · ${source.dataset.labType || "Project"}`;
+    if (labBadge) labBadge.textContent = `✦ The Garage · ${source.dataset.labType || "Project"}`;
     if (labTitle) labTitle.textContent = source.dataset.labTitle || "";
     if (labBody) labBody.innerHTML = source.innerHTML;
     if (labLink) labLink.href = source.dataset.labLink || "#";
