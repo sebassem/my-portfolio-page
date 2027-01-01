@@ -11,6 +11,13 @@ const portfolio = defineCollection({
     order: z.number().optional(),
     featured: z.boolean().optional(),
     hidden: z.boolean().optional(),
+    labBadge: z.string().optional(),
+    labLive: z.boolean().optional(),
+    labType: z.string().optional(),
+    labSummary: z.string().optional(),
+    labTags: z.array(z.string()).optional(),
+    labCta: z.string().optional(),
+    labCommand: z.string().optional(),
   }),
 });
 
