@@ -1,6 +1,6 @@
 ---
 name: "WrongScript: Same Scene. Wrong Script."
-category: ["AI Lab"]
+category: ["The Garage"]
 cover: "/images/portfolio/wrongscript-cover.jpg"
 link: "https://wrongscript.com"
 order: 1
@@ -28,4 +28,4 @@ labCta: "Play Now"
 
 ## Why I Built It
 
-I built WrongScript as a personal **AI Lab** project outside of enterprise client work to experiment with AI-generated animated parody clips, snappy consumer web UX, and shipping a playful, end-to-end game people can enjoy in under two minutes.
+I built WrongScript as a personal project in **The Garage** outside of enterprise client work to experiment with AI-generated animated parody clips, snappy consumer web UX, and shipping a playful, end-to-end game people can enjoy in under two minutes.

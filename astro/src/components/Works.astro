@@ -7,10 +7,10 @@ import arrowCard from "../assets/arrow-card.svg";
 
 type PortfolioEntry = CollectionEntry<"portfolio">;
 
-// Get portfolio items from content collection (excluding hidden and dedicated AI Lab items)
+// Get portfolio items from content collection (excluding hidden and dedicated The Garage items)
 const portfolioEntries: PortfolioEntry[] = await getCollection(
   "portfolio",
-  ({ data }) => !data.hidden && !data.category.includes("AI Lab")
+  ({ data }) => !data.hidden && !data.category.includes("The Garage")
 );
 const portfolio = portfolioEntries.sort((a, b) => (a.data.order || 99) - (b.data.order || 99));
 
